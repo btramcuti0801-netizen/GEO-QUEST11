@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEO QUEST - Khám phá thế giới</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Be Vietnam Pro',sans-serif;background:#eaf5ff;color:#17436b}
+header{background:#1769aa;color:white;padding:16px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:23px;font-weight:800;letter-spacing:1px}
+header span{color:#ffdf55}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav button{background:transparent;color:white;border:1px solid #ffffff70;padding:9px 13px;border-radius:8px;cursor:pointer;font-family:inherit;font-weight:600}
+nav button:hover{background:#ffffff25}
+.screen{display:none;padding:35px 7%;min-height:80vh}
+.screen.active{display:block}
+.hero{text-align:center;padding:65px 15px;background:linear-gradient(135deg,#1769aa,#55a8e8);border-radius:22px;color:white}
+.hero h1{font-size:clamp(32px,6vw,55px);font-weight:800;margin-bottom:15px}
+.hero h1 span{color:#ffdf55}
+.hero p{max-width:650px;margin:0 auto 25px;line-height:1.8}
+button{font-family:inherit}
+.main-btn{background:#ffdf55;color:#17436b;border:none;border-radius:10px;padding:13px 23px;font-size:15px;font-weight:800;cursor:pointer;margin:5px}
+.main-btn:hover{transform:translateY(-2px);filter:brightness(1.04)}
+.secondary-btn{background:white;color:#1769aa;border:2px solid #1769aa;border-radius:10px;padding:11px 20px;font-weight:700;cursor:pointer;margin:5px}
+.section-title{font-size:27px;font-weight:800;margin-bottom:12px;color:#1769aa}
+.subtitle{line-height:1.8;margin-bottom:25px;color:#55748e}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:30px}
+.card{background:white;border-radius:15px;padding:23px;box-shadow:0 4px 15px #17436b12;border:1px solid #d7eafa}
+.card h3{color:#1769aa;margin-bottom:12px}
+.card p{line-height:1.8;color:#58748b}
+.card .emoji{font-size:35px;margin-bottom:12px}
+.content-box{background:white;border-radius:15px;padding:23px;margin:18px 0;box-shadow:0 4px 15px #17436b10}
+.content-box h3{color:#1769aa;margin-bottom:12px}
+.content-box p,.content-box li{line-height:1.9}
+.formula{background:#edf7ff;border-left:5px solid #1769aa;padding:13px 16px;margin:12px 0;border-radius:6px;font-weight:700;color:#17436b;line-height:1.8}
+.note{background:#fff8dc;border-left:5px solid #e2b52e;padding:13px 16px;border-radius:6px;margin-top:15px;line-height:1.8}
+.quiz-info{background:#fff8dc;border:1px solid #f3d66e;border-radius:12px;padding:16px;line-height:1.8;margin:20px 0}
+.question-card{background:white;border-radius:14px;padding:20px;margin:18px 0;box-shadow:0 4px 15px #17436b10;border:1px solid #d7eafa}
+.question-card h3{font-size:16px;line-height:1.7;margin-bottom:15px}
+.question-number{color:#1769aa;font-weight:800;margin-right:5px}
+.option{display:block;background:#f1f8ff;border:1px solid #d6e9f8;border-radius:9px;padding:12px;margin:9px 0;cursor:pointer;line-height:1.6}
+.option:hover{background:#e1f1ff}
+.option input{margin-right:9px;accent-color:#1769aa}
+.option:has(input:disabled){cursor:default}
+.answer-feedback{display:none;background:#fff8d9;border-left:5px solid #e2a900;padding:14px;margin-top:14px;line-height:1.8;font-size:14px;border-radius:4px}
+.answer-feedback.correct{background:#e5f8e9;border-left-color:#26934a}
+.answer-feedback.wrong{background:#fff0e8;border-left-color:#e07835}
+.answer-feedback strong{color:#1769aa}
+#quiz-result{display:none;background:white;padding:23px;border-radius:15px;margin-top:20px;line-height:1.8;border:2px solid #d7eafa}
+.game-wrapper{width:100%;max-width:1000px;margin:20px auto;background:#b9e7ff;border:5px solid #1769aa;border-radius:15px;overflow:hidden;box-shadow:0 6px 18px #17436b20}
+.game-topbar{background:#1769aa;color:white;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700}
+.game-topbar span{color:#ffdf55}
+#gameCanvas{width:100%;display:block;background:#8ed8ff;image-rendering:pixelated;touch-action:none}
+.game-controls{background:#eaf5ff;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.control-group{display:flex;gap:10px}
+.game-control-btn{width:58px;height:52px;border:2px solid #1769aa;border-radius:12px;background:white;color:#1769aa;font-size:23px;font-weight:800;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.game-control-btn:active{background:#ffdf55;transform:scale(.95)}
+.game-message{text-align:center;padding:12px;background:#fff8dc;color:#17436b;line-height:1.7}
+.coin-modal{display:none;position:fixed;inset:0;z-index:9999;background:#173d5ccc;justify-content:center;align-items:center;padding:18px}
+.coin-modal.show{display:flex}
+.coin-box{background:white;width:100%;max-width:520px;padding:25px;border-radius:18px;border:4px solid #1769aa;text-align:center;box-shadow:0 8px 30px #0004;max-height:90vh;overflow-y:auto}
+.coin-box h2{color:#1769aa;margin-bottom:15px}
+.coin-question{font-weight:700;line-height:1.8;margin:15px 0;color:#17436b;text-align:left}
+.coin-input{width:100%;padding:13px;border:2px solid #b9d9f0;border-radius:10px;font-size:18px;text-align:center;font-family:inherit;outline:none}
+.coin-input:focus{border-color:#1769aa}
+.coin-feedback{margin-top:15px;padding:14px;border-radius:10px;line-height:1.7;display:none}
+.coin-feedback.good{display:block;background:#e5f8e9;color:#176b36}
+.coin-feedback.bad{display:block;background:#fff0e8;color:#a84b26}
+.coin-actions{margin-top:15px}
+footer{background:#17436b;color:white;text-align:center;padding:20px;line-height:1.8}
+
+/* PHẦN ĐĂNG NHẬP NHÀ THÁM HIỂM */
+.login-box{
+max-width:520px;
+margin:35px auto;
+background:white;
+padding:30px 22px;
+border-radius:18px;
+text-align:center;
+box-shadow:0 5px 20px #17436b15;
+border:2px solid #d7eafa;
+}
+.login-box h2{
+color:#1769aa;
+font-size:25px;
+margin-bottom:12px;
+}
+.login-box p{
+line-height:1.8;
+color:#55748e;
+margin-bottom:20px;
+}
+.login-input{
+width:100%;
+padding:14px;
+border:2px solid #b9d9f0;
+border-radius:10px;
+font-size:16px;
+font-family:inherit;
+color:#17436b;
+outline:none;
+margin-bottom:15px;
+}
+.login-input:focus{border-color:#1769aa}
+.login-error{
+color:#d65b35;
+font-size:14px;
+min-height:22px;
+margin-bottom:8px;
+}
+#playerNameDisplay{
+color:#ffdf55;
+font-weight:800;
+}
+
+@media(max-width:600px){
+header{justify-content:center;text-align:center}
+nav{justify-content:center}
+.screen{padding:25px 5%}
+.hero{padding:45px 15px}
+.game-control-btn{width:54px;height:50px}
+.game-topbar{font-size:13px}
+.coin-box{padding:20px}
+.login-box{padding:25px 18px}
+}
+
+#coinModal .coin-box{max-width:610px;max-height:90dvh;overscroll-behavior:contain}
+#coinFeedback{line-height:1.55;text-align:left;overflow-wrap:anywhere}
+#coinFeedback .scoreline{font-size:17px}
+#coinFeedback .steps{margin-top:12px;padding:14px;background:white;border-radius:9px;color:#173d5c;font-size:16px}
+#coinFeedback .steps b{color:#1266a3}
+#coinFeedback .step{margin-top:8px}
+#coinFeedback .step span{font-weight:bold}
+#coinFeedback .steps small{display:block;color:#466278;margin-top:8px}
+#coinModal .coin-actions{position:sticky;bottom:-25px;background:white;padding:8px 0;margin:6px 0 0}
+@media(max-width:600px){#coinModal{padding:9px}#coinModal .coin-box{padding:14px}#coinModal .coin-actions{bottom:-14px}#coinFeedback{padding:10px}#coinFeedback .steps{padding:10px;font-size:15px}}
+</style>
+</head>
+
+<body>
+<header>
+<div class="logo">GEO <span>QUEST</span> 🌍</div>
+<nav>
+<button onclick="showScreen('home')">Trang chủ</button>
+<button onclick="showScreen('theory')">Ôn tập</button>
+<button onclick="showScreen('ticket')">Lấy vé</button>
+<button onclick="showScreen('game')">Trò chơi</button>
+<button onclick="showScreen('leaderboard')">🏆 Xếp hạng</button>
+<button id="accountNav" onclick="accountAction()">Đăng nhập</button>
+</nav>
+</header>
+<div style="text-align:center;padding:7px 12px;font-size:13px;background:#eaf6ff;color:#174d74"><span id="syncMessage" role="status">Đang kết nối Firebase...</span> <button id="retrySync" hidden onclick="flushWrites()">Thử lưu lại</button></div>
+
+<section id="home" class="screen active">
+<div class="hero">
+<h1>GEO <span>QUEST</span></h1>
+<p>Hành trình khám phá thế giới bắt đầu từ những kiến thức Địa lí tưởng chừng khô khan. Hãy ôn tập, vượt qua thử thách và mở khóa chuyến phiêu lưu của bạn!</p>
+<button class="main-btn" onclick="showScreen('login')">BẮT ĐẦU KHÁM PHÁ →</button>
+<button class="secondary-btn" onclick="showScreen('leaderboard')">🏆 BẢNG XẾP HẠNG</button>
+</div>
+<div class="cards">
+<div class="card"><div class="emoji">📚</div><h3>Ôn tập kiến thức</h3><p>Hệ thống công thức và cách đổi đơn vị cần ghi nhớ.</p></div>
+<div class="card"><div class="emoji">🎟️</div><h3>Chinh phục thử thách</h3><p>Trả lời câu hỏi để nhận tấm vé bước vào cuộc phiêu lưu.</p></div>
+<div class="card"><div class="emoji">🎮</div><h3>Khám phá thế giới</h3><p>Vượt qua các chướng ngại vật và thử thách kiến thức.</p></div>
+</div>
+</section>
+
+<!-- ĐĂNG NHẬP NHÀ THÁM HIỂM -->
+<section id="login" class="screen">
+<div class="login-box">
+<div style="font-size:55px;margin-bottom:12px">🧑‍🚀</div>
+<h2>CHÀO MỪNG NHÀ THÁM HIỂM!</h2>
+<p id="authIntro">Đăng nhập để tiếp tục hành trình của bạn.</p>
+<form id="authForm">
+<div id="registerFields" hidden>
+<input class="login-input" id="playerNameInput" maxlength="60" placeholder="Họ và tên hoặc biệt danh" aria-label="Tên hiển thị">
+<input class="login-input" id="classInput" maxlength="20" placeholder="Lớp (ví dụ 11A1)" aria-label="Lớp">
+</div>
+<input class="login-input" id="usernameInput" type="email" maxlength="254" placeholder="Email" aria-label="Email" autocomplete="username" required>
+<input class="login-input" id="pinInput" type="password" minlength="6" maxlength="128" placeholder="Mật khẩu (ít nhất 6 ký tự)" aria-label="Mật khẩu" autocomplete="current-password" required>
+<div id="confirmFields" hidden><input class="login-input" id="confirmPin" type="password" minlength="6" maxlength="128" placeholder="Nhập lại mật khẩu" aria-label="Xác nhận mật khẩu" autocomplete="new-password"></div>
+<div class="login-error" id="loginError" role="alert"></div>
+<button class="main-btn" id="authSubmit" type="submit">ĐĂNG NHẬP →</button>
+<button class="secondary-btn" id="authToggle" type="button" onclick="setAuthMode(!registerMode)">Chưa có tài khoản? Đăng ký</button>
+<button class="secondary-btn" id="resetPassword" type="button">Quên mật khẩu?</button>
+</form>
+<p style="font-size:13px">Dùng biệt danh và lớp để hiển thị trên bảng xếp hạng. Email và mật khẩu không hiển thị.</p>
+<br>
+<button class="secondary-btn" onclick="showScreen('home')">Quay lại trang chủ</button>
+</div>
+</section>
+
+<!-- ÔN TẬP 1: CÁC CÔNG THỨC ĐỊA LÍ -->
+<section id="theory" class="screen">
+<h2 class="section-title">📚 KHU ÔN TẬP</h2>
+<p class="subtitle">Tổng hợp các công thức tính toán thường gặp trong Địa lí.</p>
+
+<div class="content-box">
+<h3>1. GDP và GNI bình quân đầu người</h3>
+<div class="formula">GDP/người = GDP / Dân số</div>
+<div class="formula">GNI/người = GNI / Dân số</div>
+<div class="note">Đơn vị thường gặp: USD/người. Muốn tính ngược GDP hoặc GNI thì lấy giá trị bình quân đầu người nhân với dân số.</div>
+</div>
+
+<div class="content-box">
+<h3>2. Tỉ trọng và tốc độ tăng trưởng</h3>
+<div class="formula">Tỉ trọng (%) = (Giá trị thành phần / Tổng giá trị) × 100</div>
+<div class="formula">Tốc độ tăng trưởng (%) = (Giá trị năm cần tính / Giá trị năm gốc) × 100</div>
+<div class="formula">Mức tăng (%) = [(Giá trị năm cần tính - Giá trị năm gốc) / Giá trị năm gốc] × 100</div>
+<div class="note">Tốc độ tăng trưởng lấy năm gốc bằng 100%. Mức tăng (%) thể hiện phần tăng thêm so với năm gốc.</div>
+</div>
+
+<div class="content-box">
+<h3>3. Xuất nhập khẩu</h3>
+<div class="formula">Tổng giá trị XNK = Xuất khẩu + Nhập khẩu</div>
+<div class="formula">Cán cân XNK = Xuất khẩu - Nhập khẩu</div>
+<div class="formula">Xuất khẩu = (Tổng XNK + Cán cân XNK) / 2</div>
+<div class="formula">Nhập khẩu = (Tổng XNK - Cán cân XNK) / 2</div>
+<div class="formula">Tỉ trọng xuất khẩu (%) = (Xuất khẩu / Tổng XNK) × 100</div>
+<div class="formula">Tỉ trọng nhập khẩu (%) = (Nhập khẩu / Tổng XNK) × 100</div>
+<div class="formula">Tỉ lệ xuất khẩu so với nhập khẩu (%) = (Xuất khẩu / Nhập khẩu) × 100</div>
+<div class="note">Cán cân XNK dương: xuất siêu. Cán cân XNK âm: nhập siêu.</div>
+</div>
+
+<div class="content-box">
+<h3>4. Sản xuất và vận tải</h3>
+<div class="formula">Năng suất = Sản lượng / Diện tích</div>
+<div class="formula">Khối lượng luân chuyển hàng hóa = Khối lượng vận chuyển × Cự li vận chuyển</div>
+<div class="formula">Khối lượng luân chuyển hành khách = Số hành khách vận chuyển × Cự li vận chuyển</div>
+</div>
+
+<div class="content-box">
+<h3>5. Dân số</h3>
+<div class="formula">Mật độ dân số = Dân số / Diện tích</div>
+<div class="formula">Tỉ suất sinh thô (‰) = (Số trẻ em sinh ra / Dân số trung bình) × 1000</div>
+<div class="formula">Tỉ suất tử thô (‰) = (Số người chết / Dân số trung bình) × 1000</div>
+<div class="formula">Tỉ suất gia tăng tự nhiên (%) = (Tỉ suất sinh thô - Tỉ suất tử thô) / 10</div>
+<div class="formula">Tỉ suất nhập cư (‰) = (Số người nhập cư / Dân số trung bình) × 1000</div>
+<div class="formula">Tỉ suất xuất cư (‰) = (Số người xuất cư / Dân số trung bình) × 1000</div>
+<div class="formula">Tỉ suất gia tăng cơ học (%) = (Tỉ suất nhập cư - Tỉ suất xuất cư) / 10</div>
+<div class="formula">Tỉ suất gia tăng dân số (%) = Gia tăng tự nhiên + Gia tăng cơ học</div>
+<div class="formula">Số dân tăng thêm = Dân số × Tỉ suất gia tăng dân số / 100</div>
+<div class="formula">Tỉ lệ nam (%) = (Số dân nam / Tổng dân số) × 100</div>
+<div class="formula">Tỉ lệ nữ (%) = (Số dân nữ / Tổng dân số) × 100</div>
+<div class="formula">Tỉ số giới tính = (Số nam / Số nữ) × 100</div>
+<div class="note">Chú ý: Khi tính số dân tăng thêm, cần đổi tỉ suất phần trăm về dạng số thập phân hoặc chia cho 100.</div>
+</div>
+
+<div class="content-box">
+<h3>6. Dự báo dân số</h3>
+<div class="formula">Dân số năm sau = Dân số năm trước × (1 + Tỉ lệ gia tăng dân số)^n</div>
+<div class="formula">Dân số năm trước = Dân số năm sau / (1 + Tỉ lệ gia tăng dân số)^n</div>
+<div class="note">Trong đó, n là số năm; tỉ lệ gia tăng dân số cần đổi từ % sang số thập phân trước khi thay vào công thức.</div>
+</div>
+
+<div class="content-box">
+<h3>7. Khí hậu</h3>
+<div class="formula">Nhiệt độ trung bình năm = Tổng nhiệt độ trung bình 12 tháng / 12</div>
+<div class="formula">Biên độ nhiệt năm = Nhiệt độ tháng cao nhất - Nhiệt độ tháng thấp nhất</div>
+<div class="formula">Sườn đón gió: Cứ lên cao 100m, nhiệt độ giảm khoảng 0,6°C</div>
+<div class="formula">Sườn khuất gió: Cứ xuống thấp 100m, nhiệt độ tăng khoảng 1°C</div>
+<div class="formula">Tháng mưa: Lượng mưa từ 100mm trở lên</div>
+<div class="formula">Tháng khô: Lượng mưa dưới 100mm</div>
+<div class="note">Mùa mưa thường được xác định khi có ít nhất 3 tháng liên tiếp đạt tiêu chuẩn tháng mưa theo yêu cầu bài học.</div>
+</div>
+
+<div class="content-box">
+<h3>8. Du lịch</h3>
+<div class="formula">Chi tiêu bình quân mỗi lượt khách = Tổng doanh thu du lịch / Số lượt khách</div>
+</div>
+
+<div class="content-box">
+<h3>9. Mẹo nhận biết dạng toán</h3>
+<div class="formula">“Gấp bao nhiêu lần” → Lấy số lớn chia số nhỏ (theo yêu cầu so sánh).</div>
+<div class="formula">“Nhiều hơn / ít hơn bao nhiêu” → Dùng phép trừ.</div>
+<div class="formula">“Tăng thêm bao nhiêu” → Giá trị năm sau - Giá trị năm trước.</div>
+<div class="formula">“Chênh lệch bao nhiêu” → Lấy giá trị lớn trừ giá trị nhỏ.</div>
+<div class="note"><strong>Ví dụ:</strong><br>
+• A gấp B bao nhiêu lần = A / B.<br>
+• A tăng thêm bao nhiêu so với B = A - B.<br>
+• Chênh lệch giữa A và B = |A - B|.</div>
+</div>
+
+<button class="main-btn" onclick="showScreen('theory2')">TIẾP THEO →</button>
+<button class="secondary-btn" onclick="showScreen('home')">Quay lại</button>
+</section>
+
+<!-- ÔN TẬP 2: ĐƠN VỊ VÀ BẢN ĐỒ -->
+<section id="theory2" class="screen">
+<h2 class="section-title">📖 ÔN TẬP ĐƠN VỊ</h2>
+<p class="subtitle">Ghi nhớ các đơn vị thường gặp và quy tắc chuyển đổi trong Địa lí.</p>
+
+<div class="content-box">
+<h3>1. Các đơn vị khối lượng</h3>
+<div class="formula">1 tấn = 10 tạ = 1.000 kg</div>
+<div class="formula">1 tạ = 100 kg</div>
+<div class="note">Khi đổi từ đơn vị lớn sang đơn vị nhỏ thì nhân; từ đơn vị nhỏ sang đơn vị lớn thì chia.</div>
+</div>
+
+<div class="content-box">
+<h3>2. Các đơn vị diện tích</h3>
+<div class="formula">1 ha = 10.000 m²</div>
+<div class="formula">1 ha = 0,01 km²</div>
+<div class="formula">1 km² = 1.000.000 m² = 100 ha</div>
+<div class="formula">1 triệu ha = 1.000.000 ha</div>
+</div>
+
+<div class="content-box">
+<h3>3. Các đơn vị khoảng cách</h3>
+<div class="formula">1 km = 1.000 m</div>
+<div class="formula">1 km = 100.000 cm</div>
+<div class="formula">1 hải lí = 1.852 m</div>
+<div class="note">Một số kiến thức về biển, đảo thường gặp:<br>
+• Lãnh hải rộng 12 hải lí tính từ đường cơ sở.<br>
+• Vùng đặc quyền kinh tế mở rộng 200 hải lí tính từ đường cơ sở.</div>
+</div>
+
+<div class="content-box">
+<h3>4. Các đơn vị số liệu</h3>
+<div class="formula">1 nghìn = 1.000</div>
+<div class="formula">1 triệu = 1.000.000</div>
+<div class="formula">1 tỉ = 1.000.000.000</div>
+<div class="formula">1 nghìn tỉ = 1.000.000.000.000</div>
+<div class="note">Ví dụ:<br>
+• 3 tỉ = 3.000 triệu.<br>
+• 4.500 triệu = 4,5 tỉ.<br>
+• 2 nghìn tỉ = 2.000 tỉ.</div>
+</div>
+
+<div class="content-box">
+<h3>5. Quy tắc đổi đơn vị</h3>
+<div class="formula">Đơn vị nhỏ → đơn vị lớn: Chia</div>
+<div class="formula">Đơn vị lớn → đơn vị nhỏ: Nhân</div>
+<div class="note">Ví dụ:<br>
+• 2.000 kg = 2 tấn.<br>
+• 3 km² = 300 ha.<br>
+• 5 tỉ = 5.000 triệu.</div>
+</div>
+
+<div class="content-box">
+<h3>6. Công thức tính tỉ lệ bản đồ</h3>
+<div class="formula">Khoảng cách thực tế (km) = Khoảng cách trên bản đồ (cm) × Mẫu số tỉ lệ / 100.000</div>
+<div class="formula">Khoảng cách trên bản đồ (cm) = Khoảng cách thực tế (km) × 100.000 / Mẫu số tỉ lệ</div>
+<div class="note">Ví dụ: Bản đồ có tỉ lệ 1 : 1.000.000, khoảng cách trên bản đồ là 3cm thì khoảng cách thực tế là 3 × 1.000.000 / 100.000 = 30km.</div>
+</div>
+
+<button class="main-btn" onclick="showScreen('ticket')">ĐÃ ÔN TẬP - ĐI LẤY VÉ →</button>
+<button class="secondary-btn" onclick="showScreen('theory')">Quay lại</button>
+</section>
+
+<!-- LẤY VÉ -->
+<section id="ticket" class="screen">
+<h2 class="section-title">🎟️ THỬ THÁCH LẤY VÉ</h2>
+<p class="subtitle">Vượt qua bài kiểm tra để mở khóa cánh cổng phiêu lưu!</p>
+<div class="quiz-info">
+<strong>THÔNG TIN THỬ THÁCH</strong><br>
+• Ngân hàng câu hỏi: 31 câu.<br>
+• Mỗi lượt làm bài: 5 câu ngẫu nhiên.<br>
+• Đạt ít nhất 3/5 câu để nhận vé.<br>
+• Sau khi nộp bài, bạn sẽ được xem đáp án và giải thích.
+</div>
+<div id="quiz-container"></div>
+<button class="main-btn" id="submit-quiz" onclick="checkQuiz()">NỘP BÀI</button>
+<div id="quiz-result"></div>
+<button class="secondary-btn" onclick="showScreen('theory')">Ôn tập lại</button>
+<button class="secondary-btn" onclick="showScreen('home')">Trang chủ</button>
+</section>
+
+<!-- GAME -->
+<section id="game" class="screen">
+<h2 class="section-title">🌳 GREEN MEADOW</h2>
+<p class="subtitle">Chào mừng nhà thám hiểm đến với đồng cỏ xanh! Hãy vượt qua các bục nhảy, né chướng ngại vật, thu thập xu và tiến đến lá cờ đích.</p>
+<div class="game-wrapper">
+<div class="game-topbar">
+<div id="playerNameDisplay">👤 Nhà thám hiểm</div>
+<div>🌍 GEO QUEST</div>
+<div>🪙 Xu: <span id="coinCount">0</span></div>
+<div>❤️ Mạng: <span id="lifeCount">3</span></div>
+<div id="mapLabel">📍 MAP 01 — BAN NGÀY</div>
+</div>
+<canvas id="gameCanvas" width="960" height="420"></canvas>
+<button class="main-btn" id="map2Button" style="display:none;margin:10px auto" onclick="startMap2()">🌙 TIẾP TỤC MAP 02 — ĐÊM</button>
+<div class="game-message" id="gameMessage">Dùng ← → để di chuyển, phím Space để nhảy. Trên điện thoại, dùng các nút bên dưới nhé!</div>
+<div class="game-controls">
+<div class="control-group">
+<button class="game-control-btn" id="leftBtn">←</button>
+<button class="game-control-btn" id="rightBtn">→</button>
+</div>
+<button class="game-control-btn" id="jumpBtn">↑</button>
+</div>
+</div>
+<div style="text-align:center;margin-top:15px">
+<button class="main-btn" onclick="restartGame()">↻ CHƠI LẠI</button>
+<button class="secondary-btn" onclick="showScreen('home')">Về trang chủ</button>
+</div>
+</section>
+
+<!-- BẢNG CÂU HỎI XU -->
+<div class="coin-modal" id="coinModal">
+<div class="coin-box">
+<h2 id="coinTitle">🪙 THỬ THÁCH NHẬN XU</h2>
+<div class="coin-question" id="coinQuestion"></div>
+<input class="coin-input" id="coinAnswer" aria-label="Đáp án bằng số" type="text" inputmode="decimal" placeholder="Nhập đáp án của bạn...">
+<div class="coin-feedback" id="coinFeedback" role="status" aria-live="polite"></div>
+<div class="coin-actions">
+<button class="main-btn" id="coinSubmit" onclick="checkCoinAnswer()">KIỂM TRA</button>
+<button class="secondary-btn" id="coinContinue" style="display:none" onclick="closeCoinModal()">TIẾP TỤC</button>
+</div>
+</div>
+</div>
+
+
+<!-- BẢNG XẾP HẠNG VÀ TIẾN TRÌNH LƯU TRÊN THIẾT BỊ -->
+<section id="leaderboard" class="screen">
+<div class="content-box">
+<h2 class="section-title">🏆 BẢNG XẾP HẠNG GEO QUEST</h2>
+<p class="subtitle">Bảng xếp hạng trực tuyến (100 người có điểm cao nhất). Điểm cao nhất = số xu × 100.</p>
+<div id="leaderboardContent"></div>
+<button class="main-btn" onclick="renderLeaderboard()">🔄 CẬP NHẬT</button>
+<button class="secondary-btn" onclick="showScreen('home')">← VỀ TRANG CHỦ</button>
+</div>
+</section>
+
+<footer>
+<strong>GEO QUEST 🌍</strong><br>
+Học tập sáng tạo - Khám phá thế giới
+</footer>
+
+<script>
+
+/* GEO QUEST ONLINE — Firebase Authentication + Cloud Firestore */
+let playerName="", currentProfileKey="", currentMap=1, registerMode=false;
+let pendingScreen="theory", profile=null, sdk=null, auth=null, db=null;
+let authBusy=false, authReady=false, profileMissing=false;
+let pendingWrites=[], saving=false, unsubscribeRanks=null, rankGeneration=0;
+const el=id=>document.getElementById(id);
+const firebaseConfig={
+ apiKey:"AIzaSyDLXkRKOrSFl66gd-AP6uxLVZcgkbltUHg",
+ authDomain:"geo-quest-11.firebaseapp.com", projectId:"geo-quest-11",
+ storageBucket:"geo-quest-11.firebasestorage.app", messagingSenderId:"591488544390",
+ appId:"1:591488544390:web:3056f241bab835a6efeb07"
+};
+function escapeGeoQuestText(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function onlineStatus(message,retry=false){
+ el("syncMessage").textContent=message;el("retrySync").hidden=!retry;
+}
+function errorMessage(err){
+ const m={"auth/email-already-in-use":"Email này đã được đăng ký.","auth/invalid-email":"Email không hợp lệ.","auth/invalid-credential":"Email hoặc mật khẩu không đúng.","auth/user-not-found":"Email hoặc mật khẩu không đúng.","auth/wrong-password":"Email hoặc mật khẩu không đúng.","auth/weak-password":"Mật khẩu cần ít nhất 6 ký tự.","auth/network-request-failed":"Không kết nối được mạng.","auth/too-many-requests":"Thử quá nhiều lần. Hãy đợi rồi thử lại.","auth/operation-not-allowed":"Hãy bật Email/Password trong Firebase Authentication.","permission-denied":"Firestore từ chối truy cập. Hãy kiểm tra Rules.","unavailable":"Chưa kết nối được Firestore. Hãy thử lại."};
+ return m[err?.code]||"Không hoàn thành được thao tác. Hãy kiểm tra mạng và cấu hình Firebase.";
+}
+function newProfile(name,className){
+ return {name,className,visits:0,games:0,unlockedMap:1,currentMap:1,bestCoins:0,bestScore:0,quizPasses:0,history:[],lastVisit:""};
+}
+function addHistory(p,event){
+ p.history=[...(p.history||[]),event].slice(-100);
+}
+function eventData(type,map=currentMap,extra={}){
+ return {type,date:new Date().toLocaleString("vi-VN"),map,...extra};
+}
+function applyEvent(p,event){
+ const e=event.data;
+ if(event.kind==="visit"){p.visits=(p.visits||0)+1;}
+ if(event.kind==="quiz"&&e.correct>=3)p.quizPasses=(p.quizPasses||0)+1;
+ if(event.kind==="game")p.games=(p.games||0)+1;
+ if(Number.isInteger(e.coins)){p.bestCoins=Math.max(p.bestCoins||0,e.coins);p.bestScore=p.bestCoins*100;}
+ if(event.kind==="unlock"){p.unlockedMap=2;p.currentMap=2;}
+ if(event.kind==="game")p.currentMap=Math.max(p.currentMap||1,e.map);
+ if(event.kind==="game"&&e.completed&&e.map===1){p.currentMap=2;p.unlockedMap=2;}
+ p.lastVisit=e.date;
+ if(event.kind!=="coin")addHistory(p,e);
+ return p;
+}
+function rankData(p){
+ return {displayName:p.name,className:p.className,bestScore:p.bestScore||0,bestCoins:p.bestCoins||0,games:p.games||0,visits:p.visits||0,unlockedMap:p.unlockedMap||1,updatedAt:sdk.serverTimestamp()};
+}
+function queueEvent(kind,data){
+ if(!profile||!currentProfileKey)return;
+ const event={kind,data,uid:currentProfileKey};
+ profile=applyEvent({...profile},event);pendingWrites.push(event);
+ flushWrites();
+}
+async function flushWrites(){
+ if(saving||!pendingWrites.length||!auth?.currentUser)return;
+ saving=true;onlineStatus("Đang đồng bộ kết quả...");
+ try{
+  while(pendingWrites.length){
+   const event=pendingWrites[0];
+   if(auth.currentUser?.uid!==event.uid)throw Error("account changed");
+   const ref=sdk.doc(db,"users",event.uid), rank=sdk.doc(db,"leaderboard",event.uid);
+   const saved=await sdk.runTransaction(db,async tx=>{
+    const snap=await tx.get(ref);if(!snap.exists())throw Error("profile missing");
+    const p=applyEvent(snap.data(),event);
+    tx.set(ref,p);tx.set(rank,rankData(p));return p;
+   });
+   pendingWrites.shift();
+   if(currentProfileKey===event.uid)profile=pendingWrites.reduce((p,e)=>e.uid===event.uid?applyEvent(p,e):p,{...saved});
+  }
+  onlineStatus("✓ Kết quả đã đồng bộ");
+ }catch(err){console.error(err);onlineStatus("Chưa lưu được kết quả. "+errorMessage(err),true);}
+ finally{saving=false;if(el("leaderboard").classList.contains("active"))renderPersonalHistory();}
+}
+function geoQuestRecordGame(result,completed=false){
+ queueEvent("game",eventData(result,currentMap,{coins:coinsCollected,score:coinsCollected*100,completed}));
+}
+function renderPersonalHistory(){
+ const target=el("geoQuestHistory");if(!target||!profile)return;
+ const p=profile;
+ target.innerHTML='<p><b>'+escapeGeoQuestText(p.name)+'</b> · '+escapeGeoQuestText(p.className)+' · Vượt thử thách '+(p.quizPasses||0)+' lần · Điểm cao nhất '+(p.bestScore||0)+'</p>'+
+ ((p.history||[]).length?'<ul style="padding-left:22px">'+p.history.slice().reverse().map(h=>'<li style="margin:6px 0">'+escapeGeoQuestText(h.date)+' — '+escapeGeoQuestText(h.type)+(h.score!==undefined?' · '+escapeGeoQuestText(h.score)+' điểm':'')+'</li>').join("")+'</ul>':'<p>Chưa có lịch sử.</p>');
+}
+function stopRanks(){rankGeneration++;if(unsubscribeRanks){unsubscribeRanks();unsubscribeRanks=null;}}
+function renderLeaderboard(){
+ const target=el("leaderboardContent");stopRanks();
+ if(!playerName){target.innerHTML='<p>Đăng nhập để xem bảng xếp hạng chung.</p><button class="main-btn" onclick="pendingScreen=\'leaderboard\';showScreen(\'login\')">Đăng nhập</button>';return;}
+ target.innerHTML="<p>Đang tải bảng xếp hạng...</p>";
+ const generation=rankGeneration;
+ const q=sdk.query(sdk.collection(db,"leaderboard"),sdk.orderBy("bestScore","desc"),sdk.limit(100));
+ unsubscribeRanks=sdk.onSnapshot(q,snap=>{
+  if(generation!==rankGeneration)return;
+  const rows=snap.docs.map(d=>({...d.data(),uid:d.id})).sort((a,b)=>(b.bestScore||0)-(a.bestScore||0)||String(a.displayName).localeCompare(String(b.displayName),"vi"));
+  let out=rows.length?'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr style="background:#1769aa;color:white">'+["Hạng","Tên / Lớp","Điểm cao nhất","Xu cao nhất","Lượt học","Số ván","Map mở"].map(v=>'<th style="padding:9px">'+v+'</th>').join("")+'</tr></thead><tbody>':'<p>Chưa có người chơi. Hãy bắt đầu hành trình!</p>';
+  for(const [i,r] of rows.entries()){
+   const vals=[["🥇","🥈","🥉"][i]||i+1,escapeGeoQuestText(r.displayName)+"<br><small>"+escapeGeoQuestText(r.className)+(r.uid===currentProfileKey?" · Bạn":"")+"</small>",escapeGeoQuestText(r.bestScore||0),escapeGeoQuestText(r.bestCoins||0),escapeGeoQuestText(r.visits||0),escapeGeoQuestText(r.games||0),"MAP 0"+escapeGeoQuestText(r.unlockedMap||1)];
+   out+='<tr style="border-bottom:1px solid #d7eafa">'+vals.map(v=>'<td style="padding:9px">'+v+'</td>').join("")+'</tr>';
+  }
+  if(rows.length)out+='</tbody></table></div>';
+  target.innerHTML=out+'<h3 style="color:#1769aa;margin-top:20px">📖 LỊCH SỬ CỦA BẠN</h3><div id="geoQuestHistory"></div>';
+  renderPersonalHistory();
+ },err=>{if(generation===rankGeneration)target.textContent=errorMessage(err);});
+}
+function showScreen(screenId){
+ if(screenId==="login"&&playerName)screenId="theory";
+ if(["theory","theory2","ticket","game"].includes(screenId)&&!playerName){pendingScreen=screenId;screenId="login";}
+ if(screenId==="game"&&!(profile?.quizPasses>0)){screenId="ticket";}
+ if(screenId!=="leaderboard")stopRanks();
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ el(screenId).classList.add("active");
+ if(screenId==="ticket")createQuiz();
+ if(screenId==="leaderboard")renderLeaderboard();
+}
+function setAuthMode(mode){
+ registerMode=mode;
+ el("registerFields").hidden=!(mode||profileMissing);el("confirmFields").hidden=!mode||profileMissing;
+ el("usernameInput").hidden=profileMissing;el("usernameInput").disabled=profileMissing;el("usernameInput").required=!profileMissing;
+ el("pinInput").hidden=profileMissing;el("pinInput").disabled=profileMissing;el("pinInput").required=!profileMissing;el("confirmPin").disabled=!mode||profileMissing;
+ el("authToggle").hidden=profileMissing;el("resetPassword").hidden=mode||profileMissing;
+ el("authIntro").textContent=profileMissing?"Hoàn thiện tên hiển thị và lớp để bắt đầu.":mode?"Tạo tài khoản nhà thám hiểm mới.":"Đăng nhập để tiếp tục hành trình của bạn.";
+ el("authSubmit").textContent=profileMissing?"LƯU HỒ SƠ →":mode?"ĐĂNG KÝ →":"ĐĂNG NHẬP →";
+ el("authToggle").textContent=mode?"Đã có tài khoản? Đăng nhập":"Chưa có tài khoản? Đăng ký";
+ el("pinInput").autocomplete=mode?"new-password":"current-password";el("loginError").textContent="";
+}
+function setBusy(b){authBusy=b;el("authSubmit").disabled=b||!authReady;el("authToggle").disabled=b;el("accountNav").disabled=b||!authReady;el("resetPassword").disabled=b||!authReady;}
+async function activateAccount(user,details){
+ const uid=user.uid,ref=sdk.doc(db,"users",uid),rref=sdk.doc(db,"leaderboard",uid);
+ const saved=await sdk.runTransaction(db,async tx=>{
+  const snap=await tx.get(ref);
+  if(!snap.exists()&&!details)return null;
+  const p=snap.exists()?snap.data():newProfile(details.name,details.className);
+  applyEvent(p,{kind:"visit",data:eventData("Đăng nhập / vào học",p.currentMap||1)});
+  tx.set(ref,p);tx.set(rref,rankData(p));return p;
+ });
+ if(!saved){profileMissing=true;setAuthMode(false);el("accountNav").textContent="Đăng xuất";showScreen("login");return false;}
+ profileMissing=false;profile=saved;currentProfileKey=uid;playerName=saved.name;currentMap=Math.min(2,saved.unlockedMap||1,Math.max(1,saved.currentMap||1));
+ restartGame();el("playerNameDisplay").textContent="👤 "+playerName;
+ el("accountNav").textContent=playerName+" · Đăng xuất";
+ onlineStatus("✓ Đã kết nối Firebase");
+ return true;
+}
+function clearAccount(){
+ stopRanks();playerName="";profile=null;currentProfileKey="";currentMap=1;profileMissing=false;
+ pendingWrites=[];restartGame();el("playerNameDisplay").textContent="👤 Nhà thám hiểm";
+ el("accountNav").textContent="Đăng nhập";el("authForm").reset();setAuthMode(false);
+ onlineStatus("Đăng nhập để đồng bộ dữ liệu.");
+}
+async function logoutAccount(){
+ if(authBusy)return;
+ setBusy(true);
+ try{
+  if(saving||pendingWrites.length){onlineStatus("Hãy đợi lưu xong kết quả hoặc bấm Thử lưu lại.");if(!saving)flushWrites();return;}
+  await sdk.signOut(auth);clearAccount();pendingScreen="theory";showScreen("home");
+ }catch(err){onlineStatus(errorMessage(err));}finally{setBusy(false);}
+}
+function accountAction(){if(auth?.currentUser)logoutAccount();else showScreen("login");}
+el("authForm").addEventListener("submit",async function(e){
+ e.preventDefault();if(!authReady||authBusy)return;
+ const email=el("usernameInput").value.trim(),password=el("pinInput").value,error=el("loginError");
+ let details=null;
+ if(registerMode||profileMissing){
+  const name=el("playerNameInput").value.trim(),className=el("classInput").value.trim();
+  if(!name||!className){error.textContent="Vui lòng nhập tên hiển thị và lớp.";return;}details={name,className};
+ }
+ if(!profileMissing&&password.length<6){error.textContent="Mật khẩu cần ít nhất 6 ký tự.";return;}
+ if(registerMode&&!profileMissing&&password!==el("confirmPin").value){error.textContent="Mật khẩu xác nhận không khớp.";return;}
+ setBusy(true);error.textContent="Đang xử lý...";
+ try{
+  const user=profileMissing?auth.currentUser:(registerMode?await sdk.createUserWithEmailAndPassword(auth,email,password):await sdk.signInWithEmailAndPassword(auth,email,password)).user;
+  if(await activateAccount(user,details)){
+   this.reset();setAuthMode(false);const screen=pendingScreen;pendingScreen="theory";showScreen(screen);
+  }
+ }catch(err){
+  console.error(err);
+  if(auth.currentUser&&!playerName&&!profileMissing){await sdk.signOut(auth).catch(()=>{});setAuthMode(false);}
+  error.textContent=errorMessage(err)+" Nếu tài khoản mới đã tạo, hãy đăng nhập lại để hoàn thiện hồ sơ.";
+ }finally{setBusy(false);}
+});
+el("resetPassword").addEventListener("click",async function requestReset(){
+ if(!authReady||authBusy)return;
+ const field=el("usernameInput"),email=field.value.trim(),feedback=el("loginError");
+ if(!email||!field.validity.valid){
+  feedback.textContent="Hãy nhập đúng email đã đăng ký trước khi đặt lại mật khẩu.";
+  field.focus();return;
+ }
+ setBusy(true);feedback.textContent="Đang gửi yêu cầu…";
+ try{
+  await sdk.sendPasswordResetEmail(auth,email);
+  feedback.textContent="Nếu email này đã đăng ký, hãy kiểm tra hộp thư đến và thư rác để đặt lại mật khẩu.";
+ }catch(err){feedback.textContent=errorMessage(err);}
+ finally{setBusy(false);}
+});
+async function initializeOnline(){
+ setBusy(true);onlineStatus("Đang kết nối Firebase...");
+ try{
+  const base="https://www.gstatic.com/firebasejs/13.5.1/";
+  const [appModule,authModule,firestoreModule]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
+  sdk={...appModule,...authModule,...firestoreModule};const app=sdk.initializeApp(firebaseConfig);auth=sdk.getAuth(app);db=sdk.getFirestore(app);
+  await auth.authStateReady();authReady=true;
+  if(auth.currentUser){try{await activateAccount(auth.currentUser);}catch(err){console.error(err);await sdk.signOut(auth);onlineStatus(errorMessage(err));}}
+  else onlineStatus("Đăng nhập để đồng bộ dữ liệu.");
+  sdk.onAuthStateChanged(auth,user=>{
+   if(authBusy)return;
+   if(!user&&playerName){clearAccount();showScreen("home");}
+   else if(user&&user.uid!==currentProfileKey&&!profileMissing){
+    setBusy(true);activateAccount(user).catch(err=>{onlineStatus(errorMessage(err));}).finally(()=>setBusy(false));
+   }
+  });
+ }catch(err){console.error(err);onlineStatus("Không tải được Firebase. Kiểm tra mạng rồi tải lại trang.");el("loginError").textContent="Không kết nối được Firebase. Hãy tải lại trang.";}
+ finally{setBusy(false);}
+}
+window.addEventListener("online",()=>flushWrites());
+window.addEventListener("beforeunload",e=>{if(pendingWrites.length){e.preventDefault();e.returnValue="";}});
+
+/* HIỂN THỊ MÀN HÌNH */
+const questionBank=[
+{question:"Công thức tính GDP bình quân đầu người là:",options:["GDP × Dân số","GDP / Dân số","Dân số / GDP","GDP + Dân số"],correct:1,explanation:"GDP bình quân đầu người được tính bằng cách lấy tổng GDP chia cho dân số. Kết quả thường có đơn vị USD/người."},
+{question:"Công thức tính GNI bình quân đầu người là:",options:["GNI / Dân số","GNI × Dân số","Dân số / GNI","GNI + Dân số"],correct:0,explanation:"Lấy tổng GNI chia cho dân số để tính GNI bình quân đầu người."},
+{question:"Công thức tính tổng giá trị xuất nhập khẩu là:",options:["Xuất khẩu - Nhập khẩu","Xuất khẩu / Nhập khẩu","Xuất khẩu + Nhập khẩu","Xuất khẩu × Nhập khẩu"],correct:2,explanation:"Tổng giá trị xuất nhập khẩu bằng tổng giá trị xuất khẩu cộng với giá trị nhập khẩu."},
+{question:"Công thức tính cán cân xuất nhập khẩu là:",options:["Xuất khẩu + Nhập khẩu","Nhập khẩu - Xuất khẩu","Xuất khẩu - Nhập khẩu","Xuất khẩu × Nhập khẩu"],correct:2,explanation:"Cán cân xuất nhập khẩu được tính bằng giá trị xuất khẩu trừ giá trị nhập khẩu. Kết quả dương là xuất siêu, âm là nhập siêu."},
+{question:"Muốn tìm trị giá xuất khẩu khi biết tổng XNK và cán cân XNK, ta dùng:",options:["(Tổng XNK + Cán cân XNK) / 2","(Tổng XNK - Cán cân XNK) / 2","Tổng XNK × Cán cân XNK","Tổng XNK / Cán cân XNK"],correct:0,explanation:"Cộng tổng XNK với cán cân XNK rồi chia 2 sẽ tìm được xuất khẩu."},
+{question:"Muốn tìm trị giá nhập khẩu khi biết tổng XNK và cán cân XNK, ta dùng:",options:["(Tổng XNK + Cán cân XNK) / 2","(Tổng XNK - Cán cân XNK) / 2","Tổng XNK + Cán cân XNK","Tổng XNK × Cán cân XNK"],correct:1,explanation:"Lấy tổng XNK trừ cán cân XNK rồi chia 2 sẽ tìm được giá trị nhập khẩu."},
+{question:"Công thức tính tỉ trọng của một thành phần là:",options:["(Tổng giá trị / Giá trị thành phần) × 100","Giá trị thành phần × Tổng giá trị","(Giá trị thành phần / Tổng giá trị) × 100","Giá trị thành phần + Tổng giá trị"],correct:2,explanation:"Tỉ trọng bằng giá trị thành phần chia cho tổng giá trị, sau đó nhân 100."},
+{question:"Công thức tính mật độ dân số là:",options:["Diện tích / Dân số","Dân số / Diện tích","Dân số × Diện tích","Dân số + Diện tích"],correct:1,explanation:"Mật độ dân số bằng dân số chia cho diện tích, đơn vị thường là người/km²."},
+{question:"Công thức tính tốc độ tăng trưởng với năm gốc bằng 100% là:",options:["(Giá trị năm gốc / Giá trị năm cần tính) × 100","(Giá trị năm cần tính / Giá trị năm gốc) × 100","Giá trị năm cần tính - Giá trị năm gốc","Giá trị năm cần tính × Giá trị năm gốc"],correct:1,explanation:"Lấy giá trị năm cần tính chia cho giá trị năm gốc rồi nhân 100."},
+{question:"Công thức tính mức tăng (%) so với năm gốc là:",options:["(Giá trị năm cần tính / Giá trị năm gốc) × 100","[(Giá trị năm cần tính - Giá trị năm gốc) / Giá trị năm gốc] × 100","Giá trị năm gốc / 100","Giá trị năm cần tính + Giá trị năm gốc"],correct:1,explanation:"Lấy phần giá trị tăng thêm chia cho giá trị năm gốc rồi nhân 100."},
+{question:"Biết GDP bình quân đầu người và dân số, muốn tính GDP thì:",options:["GDP = GDP/người / Dân số","GDP = GDP/người + Dân số","GDP = GDP/người × Dân số","GDP = Dân số / GDP/người"],correct:2,explanation:"Từ GDP/người = GDP / Dân số, suy ra GDP = GDP/người × Dân số."},
+{question:"Biết mật độ dân số và diện tích, muốn tính dân số thì:",options:["Dân số = Mật độ × Diện tích","Dân số = Mật độ / Diện tích","Dân số = Diện tích / Mật độ","Dân số = Mật độ + Diện tích"],correct:0,explanation:"Dân số = mật độ dân số × diện tích."},
+{question:"Biết tỉ trọng (%) và tổng giá trị, muốn tìm giá trị thành phần thì:",options:["Giá trị thành phần = Tổng giá trị × Tỉ trọng / 100","Giá trị thành phần = Tổng giá trị / Tỉ trọng","Giá trị thành phần = Tổng giá trị + Tỉ trọng","Giá trị thành phần = Tổng giá trị - Tỉ trọng"],correct:0,explanation:"Lấy tổng giá trị nhân với tỉ trọng rồi chia 100."},
+{question:"Trong công thức tính tốc độ tăng trưởng, năm gốc là:",options:["Năm có giá trị lớn nhất","Năm có giá trị nhỏ nhất","Năm được chọn làm mốc so sánh","Năm cuối cùng của bảng số liệu"],correct:2,explanation:"Năm gốc là năm được chọn làm mốc để so sánh với các năm khác."},
+{question:"Đơn vị thường dùng để biểu thị mật độ dân số là:",options:["USD/người","Người/km²","Km/người","%"],correct:1,explanation:"Mật độ dân số thể hiện số người trung bình trên một đơn vị diện tích."},
+{question:"1 tỉ bằng bao nhiêu triệu?",options:["10 triệu","100 triệu","1.000 triệu","10.000 triệu"],correct:2,explanation:"1 tỉ = 1.000 triệu."},
+{question:"3 tỉ bằng bao nhiêu triệu?",options:["300 triệu","3.000 triệu","30.000 triệu","300.000 triệu"],correct:1,explanation:"3 × 1.000 = 3.000 triệu."},
+{question:"2,5 nghìn tỉ bằng bao nhiêu tỉ?",options:["25 tỉ","250 tỉ","2.500 tỉ","25.000 tỉ"],correct:2,explanation:"2,5 × 1.000 = 2.500 tỉ."},
+{question:"4.500 triệu bằng bao nhiêu tỉ?",options:["0,45 tỉ","4,5 tỉ","45 tỉ","450 tỉ"],correct:1,explanation:"4.500 / 1.000 = 4,5 tỉ."},
+{question:"0,75 tỉ bằng bao nhiêu triệu?",options:["75 triệu","750 triệu","7.500 triệu","750.000 triệu"],correct:1,explanation:"0,75 × 1.000 = 750 triệu."},
+{question:"6 triệu bằng bao nhiêu nghìn?",options:["60 nghìn","600 nghìn","6.000 nghìn","60.000 nghìn"],correct:2,explanation:"6 × 1.000 = 6.000 nghìn."},
+{question:"12.000 nghìn bằng bao nhiêu triệu?",options:["1,2 triệu","12 triệu","120 triệu","1.200 triệu"],correct:1,explanation:"12.000 / 1.000 = 12 triệu."},
+{question:"0,008 tỉ bằng bao nhiêu triệu?",options:["0,8 triệu","8 triệu","80 triệu","800 triệu"],correct:1,explanation:"0,008 × 1.000 = 8 triệu."},
+{question:"1 nghìn tỉ bằng bao nhiêu tỉ?",options:["100 tỉ","1.000 tỉ","10.000 tỉ","100.000 tỉ"],correct:1,explanation:"1 nghìn tỉ = 1.000 tỉ."},
+{question:"5 tỉ bằng bao nhiêu nghìn?",options:["50.000 nghìn","500.000 nghìn","5.000.000 nghìn","50.000.000 nghìn"],correct:2,explanation:"5 tỉ = 5.000.000 nghìn."},
+{question:"0,5 nghìn tỉ bằng bao nhiêu tỉ?",options:["5 tỉ","50 tỉ","500 tỉ","5.000 tỉ"],correct:2,explanation:"0,5 × 1.000 = 500 tỉ."},
+{question:"8.000 triệu bằng bao nhiêu tỉ?",options:["0,8 tỉ","8 tỉ","80 tỉ","800 tỉ"],correct:1,explanation:"8.000 / 1.000 = 8 tỉ."},
+{question:"2,4 tỉ bằng bao nhiêu triệu?",options:["24 triệu","240 triệu","2.400 triệu","24.000 triệu"],correct:2,explanation:"2,4 × 1.000 = 2.400 triệu."},
+{question:"750 triệu bằng bao nhiêu tỉ?",options:["0,075 tỉ","0,75 tỉ","7,5 tỉ","75 tỉ"],correct:1,explanation:"750 / 1.000 = 0,75 tỉ."},
+{question:"3.000 tỉ bằng bao nhiêu nghìn tỉ?",options:["0,3 nghìn tỉ","3 nghìn tỉ","30 nghìn tỉ","300 nghìn tỉ"],correct:1,explanation:"3.000 / 1.000 = 3 nghìn tỉ."},
+{question:"1 triệu bằng bao nhiêu nghìn?",options:["10 nghìn","100 nghìn","1.000 nghìn","10.000 nghìn"],correct:2,explanation:"1 triệu = 1.000 nghìn."}
+];
+
+function shuffleArray(array){
+const result=[...array];
+for(let i=result.length-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[result[i],result[j]]=[result[j],result[i]];
+}
+return result;
+}
+
+let currentQuestions=[];
+let quizSubmitted=false;
+let previousQuestionSet="";
+
+function createQuiz(){
+quizSubmitted=false;
+document.getElementById('quiz-result').style.display='none';
+document.getElementById('submit-quiz').style.display='inline-block';
+document.getElementById('submit-quiz').disabled=false;
+let selectedQuestions=[];
+let currentSet="";
+do{
+selectedQuestions=shuffleArray(questionBank).slice(0,5);
+currentSet=selectedQuestions.map(q=>questionBank.indexOf(q)).sort((a,b)=>a-b).join(",");
+}while(currentSet===previousQuestionSet&&questionBank.length>5);
+previousQuestionSet=currentSet;
+currentQuestions=selectedQuestions.map(q=>{
+const correctAnswer=q.options[q.correct];
+const shuffledOptions=shuffleArray(q.options);
+return {...q,options:shuffledOptions,correct:shuffledOptions.indexOf(correctAnswer)};
+});
+renderQuiz();
+}
+
+function renderQuiz(){
+const container=document.getElementById('quiz-container');
+container.innerHTML="";
+currentQuestions.forEach((question,index)=>{
+let optionsHTML="";
+question.options.forEach((option,optionIndex)=>{
+optionsHTML+=`
+<label class="option">
+<input type="radio" name="question${index}" value="${optionIndex}">
+${String.fromCharCode(65+optionIndex)}. ${option}
+</label>`;
+});
+container.innerHTML+=`
+<div class="question-card">
+<h3><span class="question-number">Câu ${index+1}:</span>${question.question}</h3>
+${optionsHTML}
+<div class="answer-feedback" id="feedback${index}"></div>
+</div>`;
+});
+}
+
+function checkQuiz(){
+if(quizSubmitted)return;
+let score=0;
+let answered=0;
+currentQuestions.forEach((question,index)=>{
+const selected=document.querySelector(`input[name="question${index}"]:checked`);
+if(selected)answered++;
+});
+if(answered<5){
+alert("Bạn hãy hoàn thành cả 5 câu hỏi trước khi nộp bài nhé!");
+return;
+}
+quizSubmitted=true;
+currentQuestions.forEach((question,index)=>{
+const selected=document.querySelector(`input[name="question${index}"]:checked`);
+const chosenAnswer=Number(selected.value);
+const isCorrect=chosenAnswer===question.correct;
+if(isCorrect)score++;
+document.querySelectorAll(`input[name="question${index}"]`).forEach(input=>input.disabled=true);
+const feedback=document.getElementById(`feedback${index}`);
+const correctLetter=String.fromCharCode(65+question.correct);
+const correctText=question.options[question.correct];
+if(isCorrect){
+feedback.className="answer-feedback correct";
+feedback.innerHTML=`<strong>✓ Chính xác!</strong><br>Bạn đã chọn đúng đáp án ${correctLetter}.<br><strong>Giải thích:</strong> ${question.explanation}`;
+}else{
+feedback.className="answer-feedback wrong";
+feedback.innerHTML=`<strong>✗ Chưa chính xác!</strong><br>Đáp án đúng là: <strong>${correctLetter}. ${correctText}</strong><br><strong>Giải thích:</strong> ${question.explanation}`;
+}
+feedback.style.display="block";
+});
+const result=document.getElementById('quiz-result');
+result.style.display="block";
+queueEvent("quiz",eventData("Kiểm tra: "+score+"/5 câu đúng",currentMap,{correct:score}));
+if(score>=3){
+result.innerHTML=`
+<h2 style="color:#26934a">🎉 CHÚC MỪNG!</h2>
+<p>Bạn đạt <strong>${score}/5 câu đúng</strong>. Bạn đã vượt qua thử thách và nhận được tấm vé bước vào thế giới GEO QUEST!</p>
+<button class="main-btn" onclick="showScreen('game')">VÀO TRÒ CHƠI →</button>`;
+}else{
+result.innerHTML=`
+<h2 style="color:#d97735">💪 CỐ GẮNG THÊM NHÉ!</h2>
+<p>Bạn đạt <strong>${score}/5 câu đúng</strong>. Cần ít nhất 3 câu đúng để nhận vé. Hãy xem lại phần giải thích, ôn tập và thử lại nhé!</p>
+<button class="main-btn" onclick="createQuiz()">THỬ LẠI</button>`;
+}
+document.getElementById('submit-quiz').style.display="none";
+result.scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+/* NGÂN HÀNG CÂU HỎI THU THẬP XU */
+const coinQuestions=[{"q": "Một tỉnh có 490 nghìn nam và tỉ số giới tính là 98,0%. Tính dân số nữ (làm tròn đến hàng đơn vị của nghìn người)", "a": 500, "unit": "nghìn người", "solution": ["Công thức: Dân số nữ = (Dân số nam × 100) / Tỉ số giới tính", "Thế số: (490 × 100) / (98) = 500 nghìn người"], "ans": "500"}, {"q": "Một đô thị có 8,5 triệu dân, trong đó tỉ lệ nữ chiếm 52,0%. Tính dân số nam (làm tròn 2 chữ số thập phân của triệu người)", "a": 4.08, "unit": "triệu người", "solution": ["Công thức: Tỉ lệ nam = 100 − Tỉ lệ nữ", "Thế số: 100 − 52 = 48 %", "Công thức: Dân số nam = (Tổng dân số × Tỉ lệ nam) / 100", "Thế số: (8,5 × 48) / (100) = 4,08 triệu người"], "ans": "4,08"}, {"q": "Năm 2024, tổng sản lượng thủy sản tỉnh Cà Mau đạt 650 nghìn tấn, trong đó nuôi trồng đạt 420 nghìn tấn. Tính tỉ trọng thủy sản nuôi trồng (%).(làm tròn 1 chữ số thập phân)", "a": 64.6, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: (420 / 650) × 100 = 64,6 %"], "ans": "64,6"}, {"q": "Năm 2024, vận tải đường bộ Việt Nam vận chuyển 1 500 triệu tấn hàng hóa, cự li trung bình 50 km. Tính khối lượng luân chuyển(làm tròn đến hàng đơn vị triệu tấn.km)", "a": 75000, "unit": "triệu tấn.km", "solution": ["Công thức: Khối lượng luân chuyển = Khối lượng vận chuyển × Cự li", "Thế số: 1 500 × 50 = 75 000 triệu tấn.km"], "ans": "75 000"}, {"q": "Năm 2024, tỉnh Long An có diện tích 4 494 km², dân số 1 763,5 nghìn người. Tính mật độ dân số (làm tròn đến hàng đơn vị người/km²)", "a": 392, "unit": "người/km²", "solution": ["Công thức: Mật độ dân số = Số dân / Diện tích", "Thế số: (1 763,5 × 10³) / (4 494) = 392 người/km²"], "ans": "392"}, {"q": "Nhiệt độ trung bình tháng cao nhất và thấp nhất tại Huế lần lượt là 29,5°C và 19,2°C. Tính biên độ nhiệt năm (°C).(làm tròn 1 chữ số thập phân)", "a": 10.3, "unit": "°C", "solution": ["Công thức: Biên độ nhiệt = Nhiệt độ cao nhất − Nhiệt độ thấp nhất", "Thế số: 29,5 − 19,2 = 10,3 °C"], "ans": "10,3"}, {"q": "Bản đồ Việt Nam có tỉ lệ 1 : 2 500 000. Khoảng cách từ TP. Hồ Chí Minh đến Mỹ Tho trên bản đồ là 7,2 cm. Tính khoảng cách thực tế (làm tròn hàng đơn vị của km)", "a": 180, "unit": "km", "solution": ["Công thức: Khoảng cách thực tế = (Mẫu số tỉ lệ × Khoảng cách bản đồ) / 100 000", "Thế số: (2 500 000 × 7,2) / 100 000= 180 km"], "ans": "180"}, {"q": "Năm 2023, Việt Nam có 100,3 triệu người, diện tích 331,3 nghìn km². Tính mật độ dân số(làm tròn đến hàng đơn vị của người/km^2)", "a": 303, "unit": "người/km²", "solution": ["Công thức: Mật độ dân số = Số dân / Diện tích", "Thế số: (100,3 × 10⁶) / (331,3 × 10³) = 303 người/km²"], "ans": "303"}, {"q": "Năm 2022, sản lượng lúa đạt 42,7 triệu tấn, năm 2023 đạt 43,5 triệu tấn. Sản lượng tăng thêm bao nhiêu triệu tấn(làm tròn đến hàng phần trăm của triệu tấn)", "a": 0.8, "unit": "triệu tấn", "solution": ["Công thức: Chênh lệch = Giá trị lớn − Giá trị nhỏ", "Thế số: 43,5 − 42,7 = 0,80 triệu tấn"], "ans": "0,80"}, {"q": "Một tỉnh có 2 triệu dân, trong năm có 24 nghìn người nhập cư. Tính tỉ suất nhập cư(làm tròn đến 1 chữ số thập phân của ‰)", "a": 12, "unit": "‰", "solution": ["Công thức: Tỉ suất di cư = (Số người di cư / Dân số trung bình) × 10³", "Thế số: (24 × 10³) / (2 × 10⁶) × 10³ = 12,0 ‰"], "ans": "12,0"}, {"q": "Năm 2023, Việt Nam xuất khẩu 354,7 tỉ USD, nhập khẩu 326,4 tỉ USD. Tính tổng giá trị xuất nhập khẩu (làm tròn đến hàng đơn vị của tỉ USD)", "a": 681, "unit": "tỉ USD", "solution": ["Công thức: Tổng XNK = Xuất khẩu + Nhập khẩu", "Thế số: 354,7 + 326,4 = 681 tỉ USD"], "ans": "681"}, {"q": "Một vùng có sản lượng lúa 12,5 triệu tấn, diện tích gieo trồng 2,5 triệu ha. Tính năng suất lúa(làm tròn đến hàng phần mười tấn/ha)", "a": 5, "unit": "tấn/ha", "solution": ["Công thức: Năng suất = Sản lượng / Diện tích", "Thế số: (12,5) / (2,5) = 5,0 tấn/ha"], "ans": "5,0"}, {"q": "Một tỉnh có 1,2 triệu dân, trong năm có 9.600 người xuất cư. Tính tỉ suất xuất cư (‰)(làm tròn đến hàng đơn vị)", "a": 8, "unit": "‰", "solution": ["Công thức: Tỉ suất di cư = (Số người di cư / Dân số trung bình) × 1000", "Thế số: 9 600 / 1 200 000 × 1 000 = 8 ‰"], "ans": "8"}, {"q": "Một quốc gia có dân số nam 52 triệu người, dân số nữ 48 triệu người. Tính tỉ số giới tính (%).(làm tròn đến hàng đơn vị)", "a": 108, "unit": "%", "solution": ["Công thức: Tỉ số giới tính = (Dân số nam / Dân số nữ) × 100", "Thế số: (52) / (48) × 100 = 108 %"], "ans": "108"}, {"q": "Năm 2020, sản lượng điện đạt 250 tỉ kWh, năm 2024 đạt 325 tỉ kWh. Tính tốc độ tăng trưởng năm 2024 so với năm 2020 (%).(làm tròn đến hàng đơn vị)", "a": 130, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng = (Giá trị năm sau / Giá trị năm gốc) × 100", "Thế số: (325 / 250) × 100 = 130 %"], "ans": "130"}, {"q": "Một quốc gia có xuất khẩu 420 tỉ USD, nhập khẩu 380 tỉ USD. Tính cán cân xuất nhập khẩu(làm tròn đến hàng phần mười của tỉ USD)", "a": 40, "unit": "tỉ USD", "solution": ["Công thức: Cán cân XNK = Xuất khẩu − Nhập khẩu", "Thế số: 420 − 380 = 40,0 tỉ USD"], "ans": "40,0"}, {"q": "Một địa phương có tỉ suất nhập cư 18‰, xuất cư 10‰. Tính tỉ suất gia tăng dân số cơ học (%).(làm tròn 1 chữ số thập phân)", "a": 0.8, "unit": "%", "solution": ["Công thức: Gia tăng cơ học (%) = (Tỉ suất nhập cư − Tỉ suất xuất cư) / 10", "Thế số: (18 − 10) / (10) = 0,8 %"], "ans": "0,8"}, {"q": "Một quốc gia có tổng giá trị xuất nhập khẩu 720 tỉ USD, cán cân xuất nhập khẩu 80 tỉ USD. Tính giá trị nhập khẩu.(làm tròn đến hàng đơn vị của tỉ USD)", "a": 320, "unit": "tỉ USD", "solution": ["Công thức: NK = (Tổng giá trị XNK - Cán cân XNK) / 2", "Thế số: (720 - 80) / 2 = 320 tỉ USD"], "ans": "320"}, {"q": "Một vùng có tổng sản lượng lúa 8,4 triệu tấn, trong đó sản lượng lúa chất lượng cao đạt 2,52 triệu tấn. Tính tỉ trọng lúa chất lượng cao(làm tròn đến hàng đơn vị của %)", "a": 30, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: (2,52 / 8,4) × 100 = 30 %"], "ans": "30"}, {"q": "Một địa phương có tỉ suất gia tăng dân số tự nhiên 1,1%, gia tăng dân số cơ học -0,2%. Tính tỉ suất gia tăng dân số (%).(làm tròn đến 1 chữ số thập phân)", "a": 0.9, "unit": "%", "solution": ["Công thức: Tỉ suất gia tăng dân số (%) = Tỉ suất GTDS tự nhiên + Tỉ suất GTDS cơ học", "Thế số: 1,1 + (-0,2) = 0,9%"], "ans": "0,9"}, {"q": "Một đoàn tàu vận chuyển 1,5 nghìn tấn hàng, cự li vận chuyển trung bình 250 km. Tính khối lượng luân chuyển (làm tròn đến hàng đơn vị của nghìn tấn.km)", "a": 375, "unit": "nghìn tấn.km", "solution": ["Công thức: Khối lượng luân chuyển = Khối lượng vận chuyển × Cự li", "Thế số: 1,5 × 250 = 375 nghìn tấn.km"], "ans": "375"}, {"q": "Một quốc gia có tỉ suất sinh thô 17‰, tỉ suất tử thô 7‰. Tính tỉ suất gia tăng dân số tự nhiên (%).(làm tròn đến hàng phần mười)", "a": 1, "unit": "%", "solution": ["Công thức: Tỉ suất gia tăng dân số tự nhiên (%) = (Tỉ suất sinh thô – Tỉ suất tử thô)/ 10", "Thế số: (17 - 7) / 10 = 1,0%"], "ans": "1,0"}, {"q": "Năm 2023, một nước có dân số 80 triệu người, tỉ suất gia tăng dân số 1,25%. Tính số người tăng thêm trong năm(làm tròn đến hàng đơn vị của triệu người)", "a": 1, "unit": "triệu người", "solution": ["Công thức: Số người tăng thêm mỗi năm = Dân số × Tỉ suất gia tăng(%)", "Thế số: 80 × 1,25% = 1 triệu người"], "ans": "1"}, {"q": "Một quốc gia có tổng giá trị xuất nhập khẩu 850 tỉ USD, cán cân xuất nhập khẩu -50 tỉ USD. Tính giá trị xuất khẩu(làm tròn đến hàng đơn vị của tỉ USD)", "a": 400, "unit": "tỉ USD", "solution": ["Công thức: Giá trị xuất khẩu = (Tổng XNK + Cán cân XNK)/ 2", "Thế số: (850 + (-50)) / 2 = 400 tỉ USD"], "ans": "400"}, {"q": "Năm 2024, một vùng có tổng sản lượng lúa 8,5 triệu tấn, trong đó lúa đông xuân đạt 3,4 triệu tấn. Tính tỉ trọng lúa đông xuân (làm tròn 1 chữ số thập phân)", "a": 40, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: (3,4 / 8,5) × 100 = 40,0 %"], "ans": "40,0"}, {"q": "Giá trị sản xuất công nghiệp năm 2019 đạt 450 tỉ USD, năm 2024 đạt 585 tỉ USD. Tính tốc độ tăng trưởng năm 2024 so với năm 2019 tăng thêm bao nhiêu % (2019 = 100%)", "a": 30, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng tăng thêm bao nhiêu % = ((Giá trị năm sau - Giá trị năm gốc) / Giá trị năm gốc) × 100", "Thế số: ((585 − 450) / 450) × 100 = 30 %"], "ans": "30"}, {"q": "Sản lượng thủy sản khai thác năm 2022 đạt 3,8 triệu tấn, năm 2024 đạt 4,6 triệu tấn. Tính mức tăng sản lượng thủy sản trong giai đoạn trên(làm tròn 1 chữ số thập phân triệu tấn)", "a": 0.8, "unit": "triệu tấn", "solution": ["Công thức: Chênh lệch = Giá trị lớn − Giá trị nhỏ", "Thế số: 4,6 − 3,8 = 0,8 triệu tấn"], "ans": "0,8"}, {"q": "Một địa phương có diện tích trồng ngô 125 nghìn ha, sản lượng 750 nghìn tấn. Tính năng suất ngô(làm tròn đến hàng đơn vị của tạ/ha)", "a": 60, "unit": "tạ/ha", "solution": ["Công thức: Năng suất (tạ/ha) = Sản lượng / Diện tích", "Thế số: (750 / 125) × 10 = 6 tấn/ha × 10 = 60 tạ/ha"], "ans": "60"}, {"q": "Năm 2023, một quốc gia có xuất khẩu 325 tỉ USD và nhập khẩu 290 tỉ USD. Tính tổng giá trị xuất nhập khẩu(làm tròn 2 chữ số thập phân của nghìn tỉ USD)", "a": 0.62, "unit": "nghìn tỉ USD", "solution": ["Công thức: Tổng XNK = Xuất khẩu + Nhập khẩu", "Thế số: 325 + 290 = 615 tỉ USD", "Đổi đơn vị: 615 / 1 000 = 0,615 ≈ 0,62 nghìn tỉ USD"], "ans": "0,62"}, {"q": "Năm 2024, một quốc gia có xuất khẩu 480 tỉ USD và nhập khẩu 515 tỉ USD. Tính cán cân thương mại(làm tròn 1 chữ số thập phân tỉ USD)", "a": -35, "unit": "tỉ USD", "solution": ["Công thức: Cán cân XNK = Xuất khẩu − Nhập khẩu", "Thế số: 480 − 515 = -35,0 tỉ USD"], "ans": "-35,0"}, {"q": "Năm 2024, tổng xuất nhập khẩu đạt 760 tỉ USD, cán cân xuất nhập khẩu đạt 80 tỉ USD. Tính giá trị xuất khẩu(làm tròn đến hàng đơn vị của tỉ USD)", "a": 420, "unit": "tỉ USD", "solution": ["Công thức: Giá trị xuất khẩu = (Tổng XNK + Cán cân XNK)/ 2", "Thế số: (760 + 80) / 2 = 420 tỉ USD"], "ans": "420"}, {"q": "Năm 2023, tổng xuất nhập khẩu đạt 640 tỉ USD, trong đó xuất khẩu đạt 352 tỉ USD. Tính tỉ lệ xuất khẩu(làm tròn 1 chữ số thập phân)", "a": 55, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: (352 / 640) × 100 = 55,0 %"], "ans": "55,0"}, {"q": "Một tuyến đường sắt vận chuyển 2,4 triệu tấn hàng hóa, khối lượng luân chuyển 1 560 triệu tấn.km. Tính cự li vận chuyển(làm tròn đến hàng đơn vị của km)", "a": 650, "unit": "km", "solution": ["Công thức: Cự li = Khối lượng luân chuyển / Khối lượng vận chuyển", "Thế số: (1 560 / 2,4) = 650 km"], "ans": "650"}, {"q": "Năm 2024, một tỉnh có dân số 2,16 triệu người và diện tích 4 500 km². Tính mật độ dân số(làm tròn đến hàng đơn vị của người/km^2)", "a": 480, "unit": "người/km²", "solution": ["Công thức: Mật độ dân số = Số dân / Diện tích", "Thế số: (2,16 × 10⁶) / 4 500 = 480 người/km²"], "ans": "480"}, {"q": "Năm 2024, một quốc gia có dân số trung bình 25 triệu người và 375 nghìn trẻ em được sinh ra. Tính tỉ suất sinh thô(làm tròn đến hàng phần mười của ‰)", "a": 15, "unit": "‰", "solution": ["Công thức: Tỉ suất sinh thô = (Số người / Dân số trung bình) × 10³", "Thế số: (375 × 10³) / (25 × 10⁶) × 10³ = 15,0 ‰"], "ans": "15,0"}, {"q": "Một quốc gia có dân số 80 triệu người, trong đó dân số nam giới chiếm 39,2 triệu người. Tính tỉ lệ nam giới(làm tròn đến hàng phần mười)", "a": 49, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: (39,2 / 80) × 100 = 49%"], "ans": "49"}, {"q": "Nhiệt độ trung bình tháng cao nhất là 31,5°C, thấp nhất là 14,5°C. Tính biên độ nhiệt năm(°C ).(làm tròn đến hàng phần mười)", "a": 17, "unit": "°C", "solution": ["Công thức: Biên độ nhiệt = Nhiệt độ cao nhất − Nhiệt độ thấp nhất", "Thế số: 31,5 − 14,5 = 17,0 °C"], "ans": "17,0"}, {"q": "Tại độ cao 500m ở sườn đón gió, nhiệt độ là 28°C. Tính nhiệt độ ở độ cao 2 000m ở sườn đón gió(°C).(làm tròn đến hàng đơn vị)", "a": 19, "unit": "°C", "solution": ["Công thức: Lên cao 100 m ở sườn đón gió, nhiệt độ giảm 0,6°C.", "thế số: (2000 - 500) × 0,6 / 100 = 9°C. Càng lên cao nhiệt độ càng giảm nên 28 - 9 = 19°C"], "ans": "19"}, {"q": "Tại độ cao 2 500m ở sườn khuất gió, nhiệt độ là 12°C. Tính nhiệt độ khi xuống độ cao 500m tại sườn khuất gió(°C).(làm tròn đến hàng đơn vị)", "a": 32, "unit": "°C", "solution": ["Công thức: Áp dụng công thức xuống 100m, tăng 1°CT", "Thế số: (2500 - 500) × 1 / 100 = 20°C. Càng xuống thấp nhiệt độ càng tăng nên 12 + 20 = 32°C"], "ans": "32"}, {"q": "Một địa phương có tổng giá trị sản xuất nông - lâm - ngư nghiệp là 4,5 nghìn tỉ đồng, trong đó thủy sản đạt 1,35 nghìn tỉ đồng. Tính tỉ trọng thủy sản(%).(làm tròn đến hàng đơn vị)", "a": 30, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: (1,35 / 4,5) × 100 = 30 %"], "ans": "30"}, {"q": "Sản lượng điện từ thủy điện là 80 tỉ kWh, nhiệt điện là 100 tỉ kWh, năng lượng tái tạo là 20 tỉ kWh. Tính tỉ trọng nhiệt điện trong cơ cấu sản lượng điện(%).(làm tròn 1 chữ số thập phân)", "a": 50, "unit": "%", "solution": ["Công thức:  Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: 100 / (80 + 100 + 20) × 100 = 50,0 %"], "ans": "50,0"}, {"q": "Sản lượng thép năm gốc là 16 triệu tấn, năm cần tính đạt 24 triệu tấn. Tính tốc độ tăng trưởng sản lượng thép(%).(làm tròn đến hàng đơn vị)", "a": 150, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng = (Giá trị năm sau / Giá trị năm gốc) × 100", "Thế số: (24) / (16) × 100 = 150 %"], "ans": "150"}, {"q": "Năm 2020, doanh thu du lịch đạt 300 nghìn tỉ đồng. Năm 2024 đạt 420 nghìn tỉ đồng. Tính doanh thu tăng thêm(làm tròn đến hàng đơn vị của nghìn tỉ đồng)", "a": 120, "unit": "nghìn tỉ đồng", "solution": ["Công thức: Chênh lệch = Giá trị lớn − Giá trị nhỏ", "Thế số: 420 − 300 = 120 nghìn tỉ đồng"], "ans": "120"}, {"q": "Diện tích gieo trồng ngô là 800 ha, sản lượng thu hoạch đạt 4,4 nghìn tấn. Tính năng suất ngô(làm tròn 1 chữ số thập phân của tạ/ha)", "a": 55, "unit": "tạ/ha", "solution": ["Công thức: Năng suất (tạ/ha) = (Sản lượng / Diện tích)", "Thế số: (4,4 × 10³ / 800) = 5,5 tấn/ha × 10 = 55 tạ/ha"], "ans": "55,0"}, {"q": "Một tỉnh trồng 120 nghìn ha lúa, thu hoạch 720 nghìn tấn thóc. Tính năng suất lúa(làm tròn đến hàng đơn vị của tạ/ha)", "a": 60, "unit": "tạ/ha", "solution": ["Công thức: Năng suất (tạ/ha) = (Sản lượng / Diện tích)", "Thế số: 720 / 120= 6 tấn/ha × 10 = 60 tạ/ha"], "ans": "60"}, {"q": "Kim ngạch xuất khẩu đạt 355 tỉ USD, nhập khẩu đạt 327 tỉ USD. Tính cán cân thương mại(làm tròn 1 chữ số thập phân của tỉ USD)", "a": 28, "unit": "tỉ USD", "solution": ["Công thức: Cán cân XNK = Xuất khẩu − Nhập khẩu", "Thế số: 355 − 327 = 28,0 tỉ USD"], "ans": "28,0"}, {"q": "Một quốc gia có tổng trị giá XNK là 740 tỉ USD, cán cân XNK là -40 tỉ USD. Tính giá trị nhập khẩu(làm tròn đến hàng đơn vị của tỉ USD)", "a": 390, "unit": "tỉ USD", "solution": ["Công thức: Giá trị nhập khẩu = (Tổng XNK – Cán cân XNK)/ 2", "Thế số: (740 - (-40)) / 2 = 390 tỉ USD"], "ans": "390"}, {"q": "Tổng giá trị XNK là 600 tỉ USD, trong đó xuất khẩu đạt 330 tỉ USD. Tính tỉ lệ NK(làm tròn 1 chữ số thập phân của %)", "a": 45, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: ((600 − 330) / 600) × 100 = 45 %"], "ans": "45"}, {"q": "Tổng XNK là 500 tỉ USD, xuất siêu 100 tỉ USD. Tính tỉ lệ XK so với NK(%).(làm tròn đến hàng đơn vị)", "a": 150, "unit": "%", "solution": ["Công thức:Giá trị xuất khẩu = (Tổng XNK + Cán cân XNK)/ 2", "Giá trị nhập khẩu = (Tổng XNK – Cán cân XNK)/ 2", "Tỉ trọng = (XK / NK)× 100", "Thế số: XK = (500 + 100) / 2 = 300 tỉ USD", "NK = (500 - 100) / 2 = 200 tỉ USD", "Tỉ lệ = (300 / 200) × 100 = 150 %"], "ans": "150"}, {"q": "Khối lượng hàng hóa vận chuyển đường sắt đạt 5,2 triệu tấn, khối lượng luân chuyển đạt 4 160 triệu tấn.km. Tính cự li vận chuyển trung bình(làm tròn đến hàng đơn vị của km)", "a": 800, "unit": "km", "solution": ["Công thức: Cự li = Khối lượng luân chuyển / Khối lượng vận chuyển", "Thế số: (4 160) / (5,2) = 800 km"], "ans": "800"}, {"q": "Tỉnh B có diện tích 6 500 km², dân số 1,43 triệu người. Tính mật độ dân số(làm tròn đến hàng đơn vị của người/km^2)", "a": 220, "unit": "người/km²", "solution": ["Công thức: Mật độ dân số = Số dân / Diện tích", "Thế số: (1,43 × 10⁶) / (6 500) = 220 người/km²"], "ans": "220"}, {"q": "Một quốc gia có dân số trung bình 50 triệu người, trong năm có 900 000 trẻ sinh ra và 350 000 người chết. Tính tỉ suất tử thô(làm tròn đến hàng phần trăm của ‰)", "a": 7.0, "unit": "‰", "solution": ["Công thức: Tỉ suất tử thô (‰) = Số người chết trong năm/ Dân số trung bình × 1000", "Thế số: 350 000 / (50 × 10⁶) × 1 000 = 7,00 ‰"], "ans": "7,00"}, {"q": "Dân số trung bình của vùng C là 20 triệu người, trong năm có 320 000 trẻ ra đời và 120 000 người qua đời. Tính tỉ suất gia tăng dân số tự nhiên(%).(làm tròn đến hàng phần trăm)", "a": 1, "unit": "%", "solution": ["Công thức: Tỉ suất sinh thô (‰) = Số trẻ sinh trong năm/ Dân số trung bình × 1000", "Tỉ suất tử thô (‰) = Số người chết trong năm/ Dân số trung bình × 1000", "Tỉ suất gia tăng dân số tự nhiên (%) = (Tỉ suất sinh thô – Tỉ suất tử thô)/ 10", "Thế số: Tỉ suất sinh thô = 320 000 / (20 × 10⁶) × 1 000 = 16‰", "Tỉ suất tử thô = 120 000 / (20 × 10⁶) × 1 000 = 6‰", "Tỉ suất gia tăng dân số tự nhiên = (16 - 6) / 10 = 1%"], "ans": "1"}, {"q": "Một thành phố có dân số trung bình 4 triệu người, trong đó nam giới là 1,96 triệu người. Tính tỉ lệ nữ giới(%).(làm tròn đến hàng phần trăm)", "a": 51, "unit": "%", "solution": ["Công thức: Tỉ trọng (%) = (Giá trị thành phần/ Tổng giá trị) × 100", "Thế số: ((4 - 1,96) / 4) × 100 = 51,0%"], "ans": "51,0"}, {"q": "Gió ẩm thổi từ chân núi sườn đón gió ở độ cao 200 m, nhiệt độ 28°C, vượt qua đỉnh núi cao 2 700 m rồi thổi xuống thung lũng bên sườn khuất gió ở độ cao 500 m. Tính nhiệt độ tại thung lũng(làm tròn đến hàng đơn vị của °C)", "a": 35, "unit": "°C", "solution": ["Công thức: Lên 100m giảm 0,6°C. Xuống 100m tăng 1°C", "Thế số: Nhiệt độ tại đỉnh núi = 28 - (((2700 - 200) × 0,6) / 100) = 13°C", "Nhiệt độ tại thung lũng =(((2700 -500) × 1) / 100) + 13 = 35°C"], "ans": "35"}, {"q": "Khoảng cách thực tế giữa hai thành phố là 240 km, đo trên bản đồ được 8 cm. Xác định tỉ lệ bản đồ(làm tròn đến hàng đơn vị)", "a": 3000000, "unit": "", "solution": ["Công thức: Mẫu số tỉ lệ = (Khoảng cách thực tế / Khoảng cách trên bản đồ) × 100 000", "Thế số: (240 / 8) × 100 000 = 3 000 000"], "ans": "3 000 000"}, {"q": "Lượng mưa 12 tháng tại một trạm lần lượt là: 18; 14; 16; 35; 110; 220; 250; 280; 240; 130; 45; 22 mm. Xác định số tháng mùa mưa(tháng)", "a": 6, "unit": "tháng", "solution": ["Công thức: Số tháng mùa mưa = Đếm số tháng có lượng mưa từ 100 mm trở lên", "Các tháng 5 đến 10 có lượng mưa 110, 220, 250, 280, 240 và 130 mm. Tổng cộng = 6 tháng"], "ans": "6"}, {"q": "Dân số năm 2025 của một quốc gia là 102,01 triệu người. Tỉ lệ gia tăng dân số tự nhiên là 1%. Tính dân số năm 2023(làm tròn đến hàng đơn vị triệu người)", "a": 100, "unit": "triệu người", "solution": ["Công thức: Dân số năm trước = Dân số năm sau/ (1 + Tỉ lệ gia tăng tự nhiên)n", "Thế số: 102,01 / (1+1%)²  = 100 triệu người"], "ans": "100"}, {"q": "Năm 2024, tổng sản lượng thủy sản tỉnh Cà Mau đạt 650 nghìn tấn, trong đó nuôi trồng đạt 420 nghìn tấn. Tính tỉ trọng thủy sản nuôi trồng(%).(làm tròn đến hàng phần mười)", "a": 64.6, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: (420) / (650) × 100 = 64,6 %"], "ans": "64,6"}, {"q": "Năm 2024, vận tải đường bộ vận chuyển 1.5 tỉ tấn hàng hóa, cự li trung bình 50 km. Tính khối lượng luân chuyển(làm tròn 1 chữ số thập phân của tỉ tấn.km)", "a": 75, "unit": "tỉ tấn.km", "solution": ["Công thức: Khối lượng luân chuyển = Khối lượng vận chuyển × Cự li", "Thế số: 1,5 × 50 = 75,0 tỉ tấn.km"], "ans": "75,0"}, {"q": "Năm 2024, tỉnh Long An có diện tích 4 494 km², dân số 1 763,5 nghìn người. Tính mật độ dân số(làm tròn đến hàng đơn vị của người/km^2)", "a": 392, "unit": "người/km²", "solution": ["Công thức: Mật độ dân số = Số dân / Diện tích", "Thế số: (1 763,5 × 10³) / (4 494) = 392 người/km²"], "ans": "392"}, {"q": "Nhiệt độ trung bình tháng cao nhất tại thành phố Huế là 29,5°C, biên độ nhiệt năm là 10,3°C. Tính nhiệt độ trung bình tháng thấp nhất(°C ).(làm tròn 1 chữ số thập phân)", "a": 19.2, "unit": "°C", "solution": ["Công thức: Nhiệt độ thấp nhất = Nhiệt độ cao nhất − Biên độ nhiệt", "Thế số: 29,5 − 10,3 = 19,2 °C"], "ans": "19,2"}, {"q": "Trên bản đồ Việt Nam có tỉ lệ 1 : 2 500 000, khoảng cách từ TP. Hồ Chí Minh đến TP. Mỹ Tho đo được 7,2 cm. Tính khoảng cách thực tế(làm tròn đến hàng đơn vị của km)", "a": 180, "unit": "km", "solution": ["Công thức: Khoảng cách thực tế = (Mẫu số tỉ lệ × Khoảng cách bản đồ) / 100 000", "Thế số: (2 500 000 × 7,2) / 100 000= 180 km"], "ans": "180"}, {"q": "Năm 2024, tổng trị giá XNK của nước ta đạt 786,3 tỉ USD và xuất siêu 24,8 tỉ USD. Tính trị giá xuất khẩu(làm tròn đến hàng đơn vị của tỉ USD)", "a": 406, "unit": "tỉ USD", "solution": ["Công thức: Giá trị xuất khẩu = (Tổng XNK + Cán cân XNK(Xuất siêu))/ 2", "Thế số: (786,3 + 24,8) / 2 = 406 tỉ USD"], "ans": "406"}, {"q": "Năm 2024, tổng diện tích rừng của vùng Bắc Trung Bộ và Duyên hải miền Trung là 5 642,4 nghìn ha, trong đó rừng tự nhiên đạt 3 935,8 nghìn ha. Tính tỉ trọng rừng còn lại(%).(làm tròn 1 chữ số thập phân)", "a": 30.2, "unit": "%", "solution": ["Công thức: Giá trị còn lại = Tổng giá trị − Giá trị đã biết", "Thế số: 5 642,4 − 3 935,8 = 1 706,6 nghìn ha", "Công thức: Tỉ trọng = (Giá trị còn lại / Tổng giá trị) × 100", "Thế số: (1 706,6) / (5 642,4) × 100 = 30,2 %"], "ans": "30,2"}, {"q": "Năm 2024, vùng Đồng bằng sông Cửu Long có diện tích 40 922 km² và dân số 17 463,3 nghìn người. Tính mật độ dân số(làm tròn đến hàng đơn vị của người/km^2)", "a": 427, "unit": "người/km²", "solution": ["Công thức: Mật độ dân số = Số dân / Diện tích", "Thế số: (17 463,3 × 10³) / (40 922) = 427 người/km²"], "ans": "427"}, {"q": "Năm 2023, GNI của một quốc gia đạt 360 tỉ USD, dân số 90 triệu người. Tính GNI bình quân đầu người(làm tròn đến hàng đơn vị của GNI/người)", "a": 4000, "unit": "USD/người", "solution": ["Công thức: Bình quân đầu người = Tổng GNI / Dân số", "Thế số: (360 × 10⁹) / (90 × 10⁶) = 4 000 USD/người"], "ans": "4 000"}, {"q": "Năm 2024, tổng sản lượng thủy sản nước ta đạt 9,6 triệu tấn, trong đó nuôi trồng đạt 5,7 triệu tấn. Tính tỉ trọng thủy sản khai thác trong tổng sản lượng(làm tròn đến hàng phần mười của %)", "a": 40.6, "unit": "%", "solution": ["Công thức: Giá trị còn lại = Tổng giá trị − Giá trị đã biết", "Thế số: 9,6 - 5,7 = 3,9 triệu tấn", "Công thức: Tỉ trọng = (Giá trị còn lại / Tổng giá trị) × 100", "Thế số: (3,9) / (9,6) × 100 = 40,6 %"], "ans": "40,6"}, {"q": "Sản lượng lúa của tỉnh An Giang năm 2020 đạt 4,2 triệu tấn, năm 2024 đạt 4,83 triệu tấn. Tính tốc độ tăng trưởng năm 2024 so với năm 2020 (2020 = 100%).(làm tròn đến hàng đơn vị của %)", "a": 115, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng = (Giá trị năm sau / Giá trị năm gốc) × 100", "Thế số: (4,83 / 4,2) × 100 = 115 %"], "ans": "115"}, {"q": "Tỉnh Thái Bình có diện tích gieo trồng lúa là 150 nghìn ha, năng suất đạt 58 tạ/ha. Tính sản lượng lúa(làm tròn đến hàng đơn vị của nghìn tấn)", "a": 870.0, "unit": "nghìn tấn", "solution": ["Công thức: Sản lượng = Diện tích gieo trồng × Năng suất.", "Đổi đơn vị: 58 tạ/ha = 5,8 tấn/ha.", "Thế số: 150 × 5,8 = 870 nghìn tấn"], "ans": "870"}, {"q": "Năm 2024, Việt Nam có giá trị xuất khẩu đạt 405,2 tỉ USD và nhập khẩu đạt 380,4 tỉ USD. Tính cán cân XNK(làm tròn đến hàng đơn vị của tỉ USD)", "a": 25, "unit": "tỉ USD", "solution": ["Công thức: Cán cân XNK = Xuất khẩu − Nhập khẩu", "Thế số: 405,2 − 380,4 = 25 tỉ USD"], "ans": "25"}, {"q": "Năm 2024, kim ngạch XNK của Việt Nam đạt 785,6 tỉ USD, trong đó xuất khẩu đạt 405,2 tỉ USD. Tính tỉ trọng xuất khẩu trong kim ngạch XNK(%).(làm tròn đến hàng phần mười)", "a": 51.6, "unit": "%", "solution": ["Công thức: Tỉ trọng (%) = (Giá trị thành phần/ Tổng giá trị) × 100", "Thế số: (405,2 / 785,6) × 100 = 51,6%"], "ans": "51,6"}, {"q": "Một tuyến đường sắt có khối lượng vận chuyển đạt 8 triệu tấn, khối lượng luân chuyển đạt 2 400 triệu tấn.km. Tính cự li vận chuyển trung bình(làm tròn đến hàng đơn vị của km)", "a": 300, "unit": "km", "solution": ["Công thức: Cự li = Khối lượng luân chuyển / Khối lượng vận chuyển", "Thế số: (2 400) / (8) = 300 km"], "ans": "300"}, {"q": "Năm 2024, giả định tỉnh Bắc Ninh có mật độ dân số là 1800 người/km^2 và dân số 1 480 000 người. Tính diện tích(làm tròn đến hàng đơn vị của km^2)", "a": 822, "unit": "km²", "solution": ["Công thức: Diện tích = Dân số / Mật độ dân số", "Thế số: 1 480 000 / 1 800 = 822km²"], "ans": "822"}, {"q": "Năm 2024, tỉnh Vĩnh Long có dân số trung bình 1,02 triệu người, số trẻ em sinh ra là 13 260. Tính tỉ suất sinh thô(làm tròn 1 chữ số thập phân của ‰)", "a": 13, "unit": "‰", "solution": ["Công thức: Tỉ suất sinh thô = (Số người / Dân số trung bình) × 1000", "Thế số: 13 260 / (1,02 × 10⁶) × 1 000 = 13,0 ‰"], "ans": "13,0"}, {"q": "Một huyện thuộc tỉnh Đồng Nai có 105 000 nam và 110 000 nữ. Tính tỉ số giới tính(%).(làm tròn đến một chữ số thập phân)", "a": 95.5, "unit": "%", "solution": ["Công thức: Tỉ số giới tính = (Dân số nam / Dân số nữ) × 100", "Thế số: (105 000) / (110 000) × 100 = 95,5 %"], "ans": "95,5"}, {"q": "Tính biên độ nhiệt năm tại thành phố Huế là 10,7°C, tháng thấp nhất là 19,1°C. Nhiệt độ trung bình tháng cao nhất(°C).(làm tròn đến hàng phần mười)", "a": 29.8, "unit": "°C", "solution": ["Công thức: Nhiệt độ trung bình tháng cao nhất = Biên độ nhiệt năm + Nhiệt độ tháng thấp nhất", "Thế số: 10,7 + 19,1 = 29,8°C"], "ans": "29,8"}, {"q": "Tại chân núi Tây Nguyên, nhiệt độ là 27°C. Đỉnh núi cao 2 000 m, cứ lên cao 100 m nhiệt độ giảm 0,6°C. Tính nhiệt độ tại đỉnh núi(°C).(làm tròn đến hàng đơn vị)", "a": 15, "unit": "°C", "solution": ["Công thức: Nhiệt độ đỉnh núi = Nhiệt độ chân núi − Chênh lệch độ cao / 100 × 0,6°C", "Thế số: Nhiệt độ tại đỉnh núi = 27 - (2 000 × 0,6) / 100 = 15°C"], "ans": "15"}, {"q": "Trên bản đồ có tỉ lệ 1 : 2 000 000, khoảng cách từ TP. Hồ Chí Minh đến TP. Mỹ Tho đo được trên bản đồ là 4,5 cm. Tính khoảng cách thực tế(làm tròn đến một chữ số thập phân của km)", "a": 90, "unit": "km", "solution": ["Công thức: Khoảng cách thực tế = (Mẫu số tỉ lệ × Khoảng cách bản đồ) / 100 000", "Thế số: (2 000 000 × 4,5) / 100 000 = 90,0 km"], "ans": "90,0"}, {"q": "Năm 2024, dân số tỉnh Bình Dương là 2,8 triệu người. Tỉ lệ gia tăng dân số trung bình là 2%. Tính dân số năm 2027(triệu người).(làm tròn 1 chữ số thập phân)", "a": 3, "unit": "triệu người", "solution": ["Công thức: Dân số năm sau = Dân số năm trước × (1 + Tỉ lệ gia tăng tự nhiên)^n", "Thế số: 2,8 × (1 + 2%)³ = 3 triệu người"], "ans": "3,0"}, {"q": "Thành phố Cần Thơ có dân số giả định 1 300 000 người và diện tích 1 440 km². Tính mật độ dân số(làm tròn đến hàng đơn vị của người/km^2)", "a": 903, "unit": "người/km²", "solution": ["Công thức: Mật độ dân số = Số dân / Diện tích", "Thế số: (1 300 000) / (1 440) = 903 người/km²"], "ans": "903"}, {"q": "Sản lượng lúa của tỉnh An Giang năm 2020 đạt 3 triệu tấn, năm 2024 đạt 3,6 triệu tấn. Tính mức tăng sản lượng(làm tròn đến hàng đơn vị của triệu tấn)", "a": 1, "unit": "triệu tấn", "solution": ["Công thức: Mức tăng sản lượng = Giá trị lớn - Giá trị bé", "Thế số: 3,6 − 3 = 0,6 ≈ 1 triệu tấn"], "ans": "1"}, {"q": "Năm 2024, Việt Nam có trị giá xuất khẩu 350 tỉ USD và trị giá nhập khẩu 320 tỉ USD. Tính cán cân thương mại(làm tròn 1 chữ số thập phân của tỉ USD)", "a": 30, "unit": "tỉ USD", "solution": ["Công thức: Cán cân XNK = Xuất khẩu − Nhập khẩu", "Thế số: 350 − 320 = 30,0 tỉ USD"], "ans": "30,0"}, {"q": "Năm 2022, tổng sản lượng lúa của một nước đạt 48 triệu tấn, trong đó lúa đông xuân đạt 20 triệu tấn. Tính tỉ trọng lúa đông xuân(làm tròn 1 chữ số thập phân của %)", "a": 41.7, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: (20) / (48) × 100 = 41,7 %"], "ans": "41,7"}, {"q": "Sản lượng điện năm 2015 là 250 tỉ kWh, năm 2020 là 325 tỉ kWh. Tính tốc độ tăng trưởng năm 2020 so với năm 2015 tăng thêm bao nhiêu %(làm tròn đến hàng đơn vị)", "a": 30, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng tăng thêm bao nhiêu % = ( (Giá trị năm cần tìm - Giá trị năm gốc) / Giá trị năm gốc) × 100", "Thế số: ((325 - 250) / 250) × 100 = 30%"], "ans": "30"}, {"q": "Sản lượng thủy sản năm 2020 đạt 8,2 triệu tấn, năm 2023 đạt 9,5 triệu tấn. Tính mức tăng sản lượng giai đoạn 2020–2023(làm tròn đến hàng đơn vị của nghìn tấn)", "a": 1300, "unit": "nghìn tấn", "solution": ["Công thức: Chênh lệch = Giá trị lớn − Giá trị nhỏ", "Thế số: 9,5 − 8,2 = 1,3 triệu tấn × 10³ = 1 300 nghìn tấn"], "ans": "1 300"}, {"q": "Một vùng có sản lượng lúa 6 triệu tấn, năng suất lúa 5 tấn/ha. Tính diện tích gieo trồng(làm tròn 1 chữ số thập phần của triệu ha)", "a": 1.2, "unit": "triệu ha", "solution": ["Công thức: Diện tích = Sản lượng / Năng suất", "Thế số: 6 / 5 = 1,2 triệu ha"], "ans": "1,2"}, {"q": "Một quốc gia có giá trị xuất khẩu 180 tỉ USD, nhập khẩu 150 tỉ USD. Tính tổng giá trị XNK(làm tròn đến hàng đơn vị của tỉ USD)", "a": 330, "unit": "tỉ USD", "solution": ["Công thức: Tổng XNK = Xuất khẩu + Nhập khẩu", "Thế số: 180 + 150 = 330 tỉ USD"], "ans": "330"}, {"q": "Một quốc gia có xuất khẩu 240 tỉ USD, nhập khẩu 190 tỉ USD. Tính cán cân XNK(làm tròn đến hàng phần mười của tỉ USD)", "a": 50, "unit": "tỉ USD", "solution": ["Công thức: Cán cân XNK = Xuất khẩu − Nhập khẩu", "Thế số: 240 − 190 = 50,0 tỉ USD"], "ans": "50,0"}, {"q": "Một nước có tổng giá trị XNK là 500 tỉ USD, cán cân XNK là 60 tỉ USD. Tính giá trị nhập khẩu(làm tròn đến hàng đơn vị của tỉ USD)", "a": 220, "unit": "tỉ USD", "solution": ["Công thức: Giá trị nhập khẩu = (Tổng XNK – Cán cân XNK)/ 2", "Thế số: (500 - 60) / 2 = 220 tỉ USD"], "ans": "220"}, {"q": "Một nước có tổng giá trị XNK là 420 tỉ USD, cán cân XNK là -20 tỉ USD. Tính giá trị nhập khẩu(làm tròn đến hàng đơn vị của tỉ USD)", "a": 220, "unit": "tỉ USD", "solution": ["Công thức: Giá trị nhập khẩu = (Tổng XNK – Cán cân XNK)/ 2", "Thế số: (420 - (-20)) / 2 =220 tỉ USD"], "ans": "220"}, {"q": "Giá trị xuất khẩu đạt 160 tỉ USD, tổng giá trị XNK đạt 400 tỉ USD. Tính tỉ lệ xuất khẩu", "a": 40, "unit": "%", "solution": ["Công thức: Tỉ trọng (%) = (Giá trị thành phần/ Tổng giá trị)× 100", "Thế số: (160 / 400) × 100 = 40%"], "ans": "40"}, {"q": "Giá trị nhập khẩu đạt 120 tỉ USD và tỉ lệ nhập khẩu là 40%. Tính tổng giá trị XNK(làm tròn đến hàng đơn vị của tỉ USD)", "a": 300, "unit": "tỉ USD", "solution": ["Công thức: Tổng giá trị = (Giá trị thành phần / Tỉ trọng) × 100", "Thế số: (120 / 40) × 100 = 300 tỉ USD"], "ans": "300"}, {"q": "Giá trị xuất khẩu là 225 tỉ USD, nhập khẩu là 150 tỉ USD. Tính tỉ lệ xuất khẩu so với nhập khẩu(làm tròn đến hàng đơn vị của %)", "a": 150, "unit": "%", "solution": ["Công thức: Tỉ trọng(%) = (Giá trị thành phần/ Giá trị yêu cầu) × 100", "Thế số: (225 / 150)  × 100 = 150%"], "ans": "150"}, {"q": "Một tuyến đường vận tải có khối lượng luân chuyển 3000 triệu tấn.km, cự li trung bình 250 km. Tính khối lượng vận chuyển(làm tròn đến hàng phần mười của triệu tấn)", "a": 12, "unit": "triệu tấn", "solution": ["Công thức: Khối lượng vận chuyển = Khối lượng luân chuyển / Cự li vận chuyển trung bình", "Thế số: 3000 / 250 = 12,0 triệu tấn"], "ans": "12,0"}, {"q": "Một quốc gia có mật độ dân số 300 người/km^2, diện tích 80 nghìn km². Tính số dân(làm tròn đến hàng phần mười của triệu người)", "a": 24, "unit": "triệu người", "solution": ["Công thức: Số dân = Mật độ dân số × Diện tích", "Thế số: 300 × 80 × 10³ = 24 000 000 / 10⁶ = 24 triệu người"], "ans": "24,0"}, {"q": "Một nước có 900 nghìn trẻ sinh ra trong năm, dân số trung bình 60 triệu người. Tính tỉ suất sinh thô(làm tròn 1 chữ số thập phân của ‰)", "a": 15, "unit": "‰", "solution": ["Công thức: Tỉ suất sinh thô = (Số người / Dân số trung bình) × 1000", "Thế số: (900 × 10³) / (60 × 10⁶) × 1000 = 15,0 ‰"], "ans": "15,0"}, {"q": "Một quốc gia có số người chết trong năm là 420 nghìn người, dân số trung bình 70 triệu người. Tính tỉ suất tử thô(làm tròn đến hàng phần mười của ‰)", "a": 6, "unit": "‰", "solution": ["Công thức: Tỉ suất tử thô = (Số người / Dân số trung bình) × 1000", "Thế số: (420 × 10³) / (70 × 10⁶) × 1000 = 6,0 ‰"], "ans": "6,0"}, {"q": "Một quốc gia có tỉ suất sinh thô 22‰, tỉ suất tử thô 8‰. Tính tỉ suất gia tăng dân số tự nhiên(làm tròn 1 chữ số thập phân của %)", "a": 1.4, "unit": "%", "solution": ["Công thức: Tỉ suất gia tăng dân số tự nhiên (%) = (Tỉ suất sinh thô – Tỉ suất tử thô)/ 10", "Thế số: (22 - 8) / 10 = 1,4%"], "ans": "1,4"}, {"q": "Một quốc gia có dân số nam 30 000 000 người, dân số trung bình 60 triệu người. Tính tỉ lệ nam giới(%).(làm tròn đến hàng phần mười)", "a": 50, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: 30 000 000 / (60 × 10⁶) × 100 = 50,0 %"], "ans": "50,0"}, {"q": "Tổng nhiệt độ trung bình 12 tháng của một địa điểm là 300°C. Tính nhiệt độ trung bình năm(làm tròn đến hàng đơn vị của °C)", "a": 25, "unit": "°C", "solution": ["Công thức: Nhiệt độ trung bình năm = Tổng nhiệt độ 12 tháng/ 12", "Thế số: 300 / 12 = 25°C"], "ans": "25"}, {"q": "Nhiệt độ tháng cao nhất là 30°C, tháng thấp nhất là 14°C. Tính biên độ nhiệt năm(làm tròn đến hàng đơn vị của °C)", "a": 16, "unit": "°C", "solution": ["Công thức: Biên độ nhiệt = Nhiệt độ tháng cao nhất − Nhiệt độ tháng thấp nhất", "Thế số: 30 − 14 = 16 °C"], "ans": "16"}, {"q": "Một quốc gia có dân số năm 2020 là 20 triệu người, tỉ lệ gia tăng tự nhiên 2%/năm. Tính dân số năm 2023, giả sử tỉ lệ không đổi(làm tròn đến hàng phần mười của triệu người)", "a": 21.2, "unit": "triệu người", "solution": ["Công thức: Dân số năm sau = Dân số năm trước × (1 + Tỉ lệ gia tăng tự nhiên)n", "Thế số: 20 × (1 + 2%)³ = 21,2 triệu người"], "ans": "21,2"}, {"q": "Năm 2023, Nhật Bản có GDP khoảng 4 200 tỉ USD và dân số 124 triệu người. Tính GDP bình quân đầu người(làm tròn đến hàng phần mười của nghìn USD/người)", "a": 33.9, "unit": "nghìn USD/người", "solution": ["Công thức: Bình quân đầu người = Tổng GDP / Dân số", "Thế số: (4 200 × 10⁹) / (124 × 10⁶) ≈ 33 870,968 USD/người ≈ 33,9 nghìn USD/người"], "ans": "33,9"}, {"q": "Trung Quốc có diện tích 9,6 triệu km² và dân số 1 411 triệu người. Tính mật độ dân số(làm tròn đến hàng đơn vị của người/km^2)", "a": 147, "unit": "người/km²", "solution": ["Công thức: Mật độ dân số = Số dân / Diện tích", "Thế số: (1 411 / 9,6 ) = 147 người/km²"], "ans": "147"}, {"q": "Năm 2023, Việt Nam có dân số 100,3 triệu người, tỉ lệ dân thành thị 38,1%.Tính số dân nông thôn(làm tròn một chữ số thập phân của triệu người)", "a": 62.1, "unit": "triệu người", "solution": ["Công thức: Dân số nông thôn = Tổng dân số × (100 − Tỉ lệ dân thành thị) / 100", "Thế số: 100,3 × (100 − 38,1) / 100 ≈ 62,1 triệu người"], "ans": "62,1"}, {"q": "GDP của một quốc gia là 3 600 tỉ USD, trong đó công nghiệp chiếm 32%. Tính giá trị sản xuất công nghiệp(làm tròn đến hàng đơ vị của tỉ USD)", "a": 1152, "unit": "tỉ USD", "solution": ["Công thức: Giá trị thành phần = Tổng giá trị × Tỉ trọng / 100", "Thế số: 3 600 × 32 / 100 = 1 152 tỉ USD"], "ans": "1 152"}, {"q": "Năm 2010, một quốc gia có GDP 120 tỉ USD, năm 2023 đạt 456 tỉ USD. Tính tốc độ tăng trưởng GDP năm 2023 so với năm 2010(làm tròn đến hàng đơn vị của tỉ USD)", "a": 380, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng = (Giá trị năm tìm / Giá trị năm gốc) × 100", "Thế số: (456 / 120) × 100 = 380 %"], "ans": "380"}, {"q": "Hàn Quốc có mật độ dân số 518 người/km², Hoa Kỳ có 37 người/km². Tính mật độ dân số Hàn Quốc gấp bao nhiêu lần Hoa Kỳ(làm tròn đến một chữ số thập phân)", "a": 14, "unit": "lần", "solution": ["Công thức: Đề bài yêu cầu gấp mấy lần thì làm phép chia", "Thế số: 518 / 37 = 14,0"], "ans": "14,0"}, {"q": "Năm 2020, một quốc gia có trị giá xuất khẩu 340 tỉ USD, năm 2023 đạt 510 tỉ USD. Tính tốc độ tăng trưởng năm 2023 so với năm 2020(làm tròn hàng đơn vị của %)", "a": 150, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng = (Giá trị năm tìm / Giá trị năm gốc) × 100", "Thế số: (510 / 340) × 100 = 150 %"], "ans": "150"}, {"q": "Một quốc gia có trị giá xuất khẩu 720 tỉ USD và nhập khẩu 600 tỉ USD. Tính tỉ lệ xuất khẩu so với nhập khẩu(làm tròn đến hàng đơn vị của %)", "a": 120, "unit": "%", "solution": ["Công thức: Tỉ trọng(%) = (Giá trị thành phần / Giá trị yêu cầu) × 100", "Thế số: (720 / 600) × 100 = 120%"], "ans": "120"}, {"q": "Ấn Độ có diện tích 3,287 triệu km² và dân số 1 380 triệu người. Tính mật độ dân số(làm tròn đến hàng đơn vị của người/km^2)", "a": 420, "unit": "người/km²", "solution": ["Công thức: Mật độ dân số = Số dân / Diện tích", "Thế số: 1 380 / 3,287 ≈ 420 người/km²"], "ans": "420"}, {"q": "Hàn Quốc có diện tích 100 210 km² và dân số 52 triệu người. Tính mật độ dân số(làm tròn đến hàng đơn vị người/km^2)", "a": 519, "unit": "người/km²", "solution": ["Công thức: Mật độ dân số = Số dân / Diện tích", "Thế số:( (52 × 10⁶) / 100 210) = 519 người/km²"], "ans": "519"}, {"q": "Hoa Kỳ có diện tích 9 833 nghìn km² và dân số 335 triệu người. Tính mật độ dân số(làm tròn đến hàng phần mười của người/km^2)", "a": 34.1, "unit": "người/km²", "solution": ["Công thức: Mật độ dân số = Số dân / Diện tích", "Thế số: (335 × 10⁶) / (9 833 × 10³) = 34,1 người/km²"], "ans": "34,1"}, {"q": "GDP Hoa Kỳ năm 2023 đạt khoảng 27 360 tỉ USD, dân số 335 triệu người. Tính GDP bình quân đầu người(làm tròn đến hàng phần mười của nghìn USD/người)", "a": 81.7, "unit": "nghìn USD/người", "solution": ["Công thức: GDP/người = Tổng GDP / Dân số", "Thế số: (27 360 × 10⁹) / (335 × 10⁶) = 81671, 642 USD/người : 10³ = 81,7 nghìn USD/người"], "ans": "81,7"}, {"q": "Nhật Bản có diện tích 378 nghìn km² và dân số 124 triệu người. Tính mật độ dân số(làm tròn đến hàng đơn vị của người/km^2)", "a": 328, "unit": "người/km²", "solution": ["Công thức: Mật độ dân số = Số dân / Diện tích", "Thế số: (124 × 10⁶) / (378 × 10³) = 328 người/km²"], "ans": "328"}, {"q": "EU có trị giá xuất khẩu 2 880 tỉ USD và nhập khẩu 2 400 tỉ USD. Tính cán cân thương mại(làm tròn đến hàng đơn vị của tỉ USD)", "a": 480, "unit": "tỉ USD", "solution": ["Công thức: Cán cân XNK = Xuất khẩu − Nhập khẩu", "Thế số: 2 880 − 2 400 = 480 tỉ USD"], "ans": "480"}, {"q": "Năm 2015, một quốc gia có trị giá xuất khẩu là 1 450 tỉ USD, năm 2023 đạt 2 610 tỉ USD. Tính tốc độ tăng trưởng năm 2023 so với năm 2015 tăng thêm bao nhiêu %(làm tròn đến hàng đơn vị của %)", "a": 80, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng tăng thêm bao nhiêu % = ((Giá trị năm tìm - Giá trị năm gốc) / Giá trị năm gốc) × 100", "Thế số: ((2 610 - 1 450) / 1 450) × 100 = 80%"], "ans": "80"}, {"q": "Năm 2024, trị giá xuất khẩu thế giới là 23,41 nghìn tỉ USD, nhập khẩu là 23,83 nghìn tỉ USD. Tính tổng trị giá XNK(làm tròn đến một chữ số thập phân của nghìn tỉ USD)", "a": 47.2, "unit": "nghìn tỉ USD", "solution": ["Công thức: Tổng XNK = Xuất khẩu + Nhập khẩu", "Thế số: 23,4 + 23,8 = 47,2 nghìn tỉ USD"], "ans": "47,2"}, {"q": "Năm 2025, dân số thế giới là 8 231,6 triệu người, trong đó người sử dụng Internet chiếm 75%. Tính số người không sử dụng Internet(làm tròn đến hàng đơn vị của triệu người)", "a": 2058, "unit": "triệu người", "solution": ["Công thức: Giá trị thành phần = (Tỉ trọng × Tổng giá trị) / 100", "Thế số: ((100 - 75) × 8 231,6) / 100 = 2058 triệu người"], "ans": "2058"}, {"q": "Năm 2023, thế giới có 3 291 hiệp định đầu tư quốc tế, trong đó có 2 831 hiệp định song phương. Tính tỉ trọng hiệp định song phương(%).(làm tròn đến một chữ số thập phân)", "a": 86, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: (2 831 / 3 291) × 100 ≈ 86,0 %"], "ans": "86,0"}, {"q": "Một quốc gia có tổng giá trị XNK là 850 tỉ USD, cán cân XNK đạt 70 tỉ USD. Tính giá trị xuất khẩu(làm tròn đến hàng đơn vị của tỉ USD)", "a": 460, "unit": "tỉ USD", "solution": ["Công thức: Giá trị xuất khẩu = (Tổng XNK + Cán cân XNK)/ 2", "Thế số: (850 + 70) / 2 = 460 tỉ USD"], "ans": "460"}, {"q": "Một tỉnh có diện tích 3 200 km², dân số trung bình 2 560 000 người. Tính mật độ dân số(làm tròn đến hàng đơn vị của người/km^2)", "a": 800, "unit": "người/km²", "solution": ["Công thức: Mật độ dân số = Số dân / Diện tích", "Thế số: (2 560 000 / 3 200) = 800 người/km²"], "ans": "800"}, {"q": "Nhiệt độ trung bình 12 tháng lần lượt là 18, 20, 22, 25, 28, 30, 31, 30, 28, 25, 22, 19°C. Tính nhiệt độ trung bình năm(°C ).(làm tròn hàng đơn vị)", "a": 25, "unit": "°C", "solution": ["Công thức: Nhiệt độ trung bình năm = Tổng nhiệt độ của 12 tháng / 12", "Thế số: (18 + 20 + 22 + 25 + 28 + 30 + 31 + 30 + 28 + 25 + 22 + 19) / 12 = 25°C"], "ans": "25"}, {"q": "Giá trị xuất khẩu năm 2022 đạt 250 tỉ USD, năm 2024 đạt 325 tỉ USD. Tính tốc độ tăng trưởng năm 2024 so với năm 2022(làm tròn đến hàng đơn vị của %)", "a": 130, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng = (Giá trị năm sau / Giá trị năm gốc) × 100", "Thế số: (325 / 250) × 100 = 130 %"], "ans": "130"}, {"q": "Một đoàn tàu vận chuyển 4 500 tấn hàng hoá, khối lượng luân chuyển 1 710 000 tấn.km. Tính quãng đường(làm tròn đến hàng đơn vị của km)", "a": 380, "unit": "km", "solution": ["Công thức: Cự li vận chuyển = Khối lượng luân chuyển / Khối lượng vận chuyển", "Thế số: (1 710 000 / 4 500) = 380 km"], "ans": "380"}, {"q": "Một quốc gia có tỉ suất sinh thô 21‰ và tỉ suất tử thô 8‰. Tính tỉ suất gia tăng dân số tự nhiên(làm tròn 1 chữ số thập phân của %)", "a": 1.3, "unit": "%", "solution": ["Công thức: Tỉ suất gia tăng dân số tự nhiên (%) = (Tỉ suất sinh thô – Tỉ suất tử thô)/ 10", "Thế số: (21 - 8) / 10 = 1,3%"], "ans": "1,3"}, {"q": "Bản đồ có tỉ lệ 1 : 2 000 000, khoảng cách giữa hai thành phố trên bản đồ là 7,5 cm. Tính khoảng cách thực tế(làm tròn đến hàng đơn vị của km)", "a": 150, "unit": "km", "solution": ["Công thức: Khoảng cách thực tế = (Mẫu số tỉ lệ × Khoảng cách bản đồ) / 100 000", "Thế số: (2 000 000 × 7,5) / 100 000 = 150 km"], "ans": "150"}, {"q": "Một quốc gia có dân số nam 45 triệu người, dân số nữ 55 triệu người. Tính tỉ số giới tính(làm tròn đến hàng phần mười của %)", "a": 81.8, "unit": "%", "solution": ["Công thức: Tỉ số giới tính = (Dân số nam / Dân số nữ) × 100", "Thế số: (45 / 55) × 100 = 81,8 %"], "ans": "81,8"}, {"q": "Một quốc gia có giá trị xuất khẩu 420 tỉ USD, giá trị nhập khẩu 380 tỉ USD. Tính cán cân XNK(làm tròn 1 chữ số thập phân của tỉ USD)", "a": 40, "unit": "tỉ USD", "solution": ["Công thức: Cán cân XNK = Xuất khẩu − Nhập khẩu", "Thế số: 420 − 380 = 40,0 tỉ USD"], "ans": "40,0"}, {"q": "Nhiệt độ tháng cao nhất tại một địa điểm là 34°C, tháng thấp nhất là 17°C. Tính biên độ nhiệt năm(làm tròn đến hàng đơn vị của °C)", "a": 17, "unit": "°C", "solution": ["Công thức: Biên độ nhiệt = Nhiệt độ tháng cao nhất − Nhiệt độ tháng thấp nhất", "Thế số: 34 − 17 = 17 °C"], "ans": "17"}, {"q": "Tổng giá trị XNK của một nước đạt 720 tỉ USD, trong đó xuất khẩu chiếm 55%. Tính giá trị xuất khẩu(làm tròn đến hàng đơn vị của tỉ USD)", "a": 396, "unit": "tỉ USD", "solution": ["Công thức: Giá trị thành phần = (Tỉ trọng × Tổng giá trị) / 100", "Thế số:(55 ×  720) / 100 = 396 tỉ USD"], "ans": "396"}, {"q": "Một địa phương có dân số trung bình 2 400 000 người, dân số nam chiếm 48%. Tính số dân nữ(làm tròn 2 chữ số thập phân của triệu người)", "a": 1.25, "unit": "triệu người", "solution": ["Công thức:  Giá trị thành phần = (Tỉ trọng × Tổng giá trị) / 100", "Thế số: ((100 - 48) × 2 400 000 ) / 100 = 1 248 000 người / 10⁶ = 1,25 triệu người"], "ans": "1,25"}, {"q": "Ở sườn khuất gió, nhiệt độ tại độ cao 300 m là 24°C. Tính nhiệt độ tại độ cao 1 000 m(làm tròn hàng đơn vị của °C)", "a": 17, "unit": "°C", "solution": ["Công thức: Ở sườn khuất gió, khi tính ngược từ thấp lên cao, cứ lên 100 m thì trừ 1°C.", "Thế số: 24 - ((1 000 - 300) × 1) / 100 = 17°C"], "ans": "17"}, {"q": "Số lượt khách du lịch quốc tế đến Ô-xtrây-li-a lần lượt là 5,8 triệu lượt (2013), 6,6 triệu lượt (2015), 7,9 triệu lượt (2017) và 8,6 triệu lượt (2019). Tính tốc độ tăng trưởng năm 2017 so với năm 2013 (lấy năm 2013 = 100%).(làm tròn hàng đơn vị của %)", "a": 136, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng (%) = (Giá trị năm cần tính/ Giá trị năm gốc) × 100", "Thế số: (7,9 / 5,8) × 100 = 136%"], "ans": "136"}, {"q": "Số lượt khách du lịch quốc tế đến Ô-xtrây-li-a năm 2013 đạt 5,8 triệu lượt, năm 2015 đạt 6,6 triệu lượt. Tính tốc độ tăng trưởng năm 2015 so với năm 2013 (lấy năm 2013 = 100%).(làm tròn hàng đơn vị của %)", "a": 114, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng = (Giá trị năm cần tìm / Giá trị năm gốc) × 100", "Thế số: (6,6 / 5,8) × 100 = 114 %"], "ans": "114"}, {"q": "Số lượt khách du lịch quốc tế đến Ô-xtrây-li-a năm 2013 đạt 5,8 triệu lượt, năm 2019 đạt 8,6 triệu lượt. Tính tốc độ tăng trưởng năm 2019 so với năm 2013 (lấy năm 2013 = 100%).(làm tròn hàng đơn vị của %)", "a": 148, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng = (Giá trị năm sau / Giá trị năm gốc) × 100", "Thế số: (8,6 / 5,8) × 100 = 148 %"], "ans": "148"}, {"q": "Diện tích Mĩ La-tinh là 20 111,5 nghìn km², dân số năm 2022 là 659 300 nghìn người. Tính mật độ dân số (người/km², làm tròn đến 1 chữ số thập phân)", "a": 32.8, "unit": "người/km²", "solution": ["Công thức: Mật độ dân số = Số dân / Diện tích", "Thế số: (659 300 / 20 111,5) = 32,8 người/km²"], "ans": "32,8"}, {"q": "Diện tích Mĩ La-tinh khoảng 20 triệu km², diện tích rừng năm 2020 là 9,32 triệu km². Tính tỉ lệ che phủ rừng (%), làm tròn đến 1 chữ số thập phân", "a": 46.6, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: (9,32 / 20) × 100 = 46,6 %"], "ans": "46,6"}, {"q": "Năm 2019, Mĩ La-tinh đón 202 triệu lượt khách quốc tế, doanh thu đạt 75 600 triệu USD. Tính chi tiêu bình quân mỗi lượt khách (USD/lượt, làm tròn đến hàng đơn vị)", "a": 374, "unit": "USD/lượt", "solution": ["Công thức: Chi tiêu bình quân = Doanh thu / Số lượt khách", "Thế số: (75 600 / 202) = 374 USD/lượt"], "ans": "374"}, {"q": "Năm 2020, Bra-xin có GDP 1 609 tỉ USD, trong đó công nghiệp và xây dựng chiếm 18,9%. Tính giá trị khu vực công nghiệp và xây dựng (tỉ USD, làm tròn đến hàng đơn vị)", "a": 304, "unit": "tỉ USD", "solution": ["Công thức: Giá trị thành phần = (Tỉ trọng × Tổng giá trị) / 100", "Thế số: (18,9 × 1 609) / 100 ≈ 304 tỉ USD"], "ans": "304"}, {"q": "Năm 2020, Bra-xin có 213,2 triệu dân, trong đó dân thành thị là 185,7 triệu người. Tính tỉ lệ dân nông thôn (%), làm tròn đến hàng đơn vị", "a": 13, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: ( (213,2 - 185,7) / 213,2) × 100 = 13 %"], "ans": "13"}, {"q": "Năm 2017, dân số Ác-hen-ti-na gồm: nhóm 0–14 tuổi có 11 202 462 người, nhóm 15–64 tuổi có 28 035 921 người, nhóm từ 65 tuổi trở lên có 4 860 589 người. Tính tỉ trọng nhóm 0–14 tuổi trong tổng dân số (%), làm tròn đến 1 chữ số thập phân", "a": 25.4, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: ( 11 202 462 / ( 11 202 462 + 28 035 921 + 4 860 589) ) × 100 = 25,4%"], "ans": "25,4"}, {"q": "GDP Bra-xin các năm 2000, 2005, 2010, 2015 và 2020 lần lượt là 655,5; 891,6; 2 208,9; 1 802,2 và 1 448,6 tỉ USD. Tính tốc độ tăng trưởng GDP năm 2015 so với năm 2000 (%, lấy năm 2000 = 100%, làm tròn đến hàng đơn vị)", "a": 275, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng (%) = (Giá trị năm cần tính/ Giá trị năm gốc) × 100", "Thế số: ( 1 802,2 / 655,5 ) × 100 = 275%"], "ans": "275"}, {"q": "Năm 2020, Mĩ La-tinh có 652,3 triệu dân, trong đó 438,3 triệu người trong độ tuổi lao động. Tính tỉ lệ dân số trong độ tuổi lao động (%), làm tròn đến hàng đơn vị", "a": 67, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: (438,3 / 652,3) × 100 = 67 %"], "ans": "67"}, {"q": "Năm 2020, GDP Mĩ La-tinh đạt 4 743,2 tỉ USD, dân số là 652,3 triệu người. Tính GDP bình quân đầu người (USD/người, làm tròn đến hàng đơn vị)", "a": 7272, "unit": "USD/người", "solution": ["Công thức: GDP/người = Tổng GDP/ Dân số", "Thế số: (4 743,2 × 10⁹) / (652,3 × 10⁶) ≈ 7 272 USD/người"], "ans": "7 272"}, {"q": "Năm 2020, tổng tiêu thụ năng lượng thế giới là 400 triệu TJ. Dự đoán đến năm 2050 nhu cầu tăng 24%. Tính mức tăng tiêu thụ năng lượng (triệu TJ, làm tròn đến hàng đơn vị)", "a": 96, "unit": "triệu TJ", "solution": ["Công thức: Giá trị thành phần = (Tỉ trọng × Tổng giá tị) / 100", "Thế số: (24 ×  400) / 100 = 96 triệu TJ"], "ans": "96"}, {"q": "Năm 2021, GDP Hoa Kỳ đạt 23 315,1 tỉ USD, Việt Nam đạt 366,1 tỉ USD. Tính GDP Hoa Kỳ gấp bao nhiêu lần Việt Nam (lần, làm tròn đến 1 chữ số thập phân)", "a": 63.7, "unit": "lần", "solution": ["Công thức: Đề bài yêu cầu gấp bao nhiêu thì chia.", "Thế số: 23 315,1 / 366,1 ≈ 63,7 lần"], "ans": "63,7"}, {"q": "Năm 2019, giá trị xuất khẩu thế giới là 24 791,1 tỉ USD, nhập khẩu là 24 348,1 tỉ USD. Tính cán cân xuất nhập khẩu (tỉ USD, làm tròn đến hàng đơn vị)", "a": 443, "unit": "tỉ USD", "solution": ["Công thức: Cán cân XNK = Xuất khẩu − Nhập khẩu", "Thế số: 24 791,1 − 24 348,1 = 443 tỉ USD"], "ans": "443"}, {"q": "Năm 2020, GDP thế giới đạt 84 906,81 tỉ USD, trong đó Hoa Kỳ đạt 20 893,74 tỉ USD, châu Âu đạt 20 796,66 tỉ USD, châu Á đạt 32 797,13 tỉ USD và châu Phi đạt 2 350,14 tỉ USD. Tính tỉ trọng GDP châu Á so với thế giới (%), làm tròn đến 1 chữ số thập phân", "a": 38.6, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: ( 32 797,13 / 84 906,81) × 100 = 38,6%"], "ans": "38,6"}, {"q": "Năm 2020, tổng trị giá xuất nhập khẩu thế giới là 44 300,2 tỉ USD, nhập khẩu đạt 21 949,6 tỉ USD. Tính tỉ trọng xuất khẩu (%), làm tròn đến 1 chữ số thập phân", "a": 50.5, "unit": "%", "solution": ["Công thức:  Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: (  (44 300,2 - 21 949, 6) / 44 300,2) × 100 = 50,5%"], "ans": "50,5"}, {"q": "GDP thế giới các năm 2005, 2010, 2015, 2020 và 2022 lần lượt là 47,8; 66,6; 75,2; 84,9 và 100,9 nghìn tỉ USD. Tính tốc độ tăng trưởng năm 2022 so với năm 2005 (%, lấy năm 2005 = 100%, làm tròn đến hàng đơn vị)", "a": 211, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng (%) = (Giá trị năm cần tính/ Giá trị năm gốc) × 100", "Thế số: (100,9 / 47,8) × 100 = 211%"], "ans": "211"}, {"q": "Năm 2020, dân số thế giới là 7 773 triệu người, tỉ số giới tính là 105 nam/100 nữ. Tính số dân nam (triệu người, làm tròn đến hàng đơn vị)", "a": 3981, "unit": "triệu người", "solution": ["Công thức: Tỉ số giới tính (%) = (Dân số nam/ Dân số nữ) × 100", "Thế số: (105 / 100) × 100 = (x / (7 773 - x) ) × 100 => x= 3981 triệu người"], "ans": "3 981"}, {"q": "Năm 2020, tổng trị giá xuất nhập khẩu thế giới là 44 300,2 tỉ USD, nhập khẩu đạt 21 949,6 tỉ USD. Tính tỉ lệ xuất siêu (%), làm tròn đến 1 chữ số thập phân)", "a": 1.8, "unit": "%", "solution": ["Công thức: XK= Tổng XNK - NK", "Cán cân thương mại = XK - NK", "Tỉ lệ = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: XK = 44 300,2 - 21 949,6 = 22 350,6 tỉ USD", "Cán cân thương mại = 22 350,6 - 21 949,6 = 401 tỉ USD", "Tỉ lệ xuất siêu = ( 401 / 22 350,6) × 100 = 1,8%"], "ans": "1,8"}, {"q": "Năm 2020, tổng trị giá xuất nhập khẩu thế giới là 44 300,2 tỉ USD, trị giá xuất khẩu bằng 104% trị giá nhập khẩu. Tính trị giá xuất khẩu (nghìn tỉ USD, làm tròn đến 1 chữ số thập phân)", "a": 22.6, "unit": "nghìn tỉ USD", "solution": ["Công thức: Xuất khẩu = (Tổng XNK × 104) / (104 + 100)", "Thế số: (44 300,2 × 104) / (204) = 22 584,42 tỉ USD", "Công thức: Đổi tỉ USD sang nghìn tỉ USD = Giá trị × 10⁻³", "Thế số: 22 584,42 × 10⁻³ = 22,6 nghìn tỉ USD"], "ans": "22,6"}, {"q": "Năm 2020, trị giá xuất khẩu thế giới đạt 22 594,7 tỉ USD, cán cân xuất nhập khẩu đạt 645,1 tỉ USD. Tính tổng trị giá xuất nhập khẩu (nghìn tỉ USD, làm tròn đến 1 chữ số thập phân)", "a": 44.5, "unit": "nghìn tỉ USD", "solution": ["Công thức: Nhập khẩu = Xuất khẩu − Cán cân XNK", "Thế số: 22 594,7 − 645,1 = 21 949,6 tỉ USD", "Công thức: Tổng XNK = Xuất khẩu + Nhập khẩu", "Thế số: 22 594,7 + 21 949,6 = 44 544,3 tỉ USD", "Công thức: Đổi tỉ USD sang nghìn tỉ USD = Giá trị × 10⁻³", "Thế số: 44 544,3 × 10⁻³ = 44,5 nghìn tỉ USD"], "ans": "44,5"}, {"q": "Năm 2020, tổng trị giá xuất nhập khẩu thế giới là 44,5 nghìn tỉ USD, cán cân xuất nhập khẩu là 0,6 nghìn tỉ USD. Tính trị giá xuất khẩu (nghìn tỉ USD, làm tròn đến 1 chữ số thập phân)", "a": 22.6, "unit": "nghìn tỉ USD", "solution": ["Công thức: Xuất khẩu = (Tổng XNK + Cán cân XNK) / 2", "Thế số: (44,5 + 0,6) / (2) = 22,6 nghìn tỉ USD"], "ans": "22,6"}, {"q": "Năm 2020, Nam Phi có 59,3 triệu dân, nhóm dưới 15 tuổi chiếm 29%. Tính số dân dưới 15 tuổi (triệu người, làm tròn đến 1 chữ số thập phân)", "a": 17.2, "unit": "triệu người", "solution": ["Công thức: Số dân nhóm tuổi = (Tổng dân số × Tỉ lệ nhóm) / 100", "Thế số: (59,3 × 29) / (100) = 17,2 triệu người"], "ans": "17,2"}, {"q": "Năm 2020, trữ lượng crôm của Nam Phi là 200 tỉ tấn, thế giới là 278 tỉ tấn. Tính tỉ trọng trữ lượng crôm của Nam Phi so với thế giới (%).(làm tròn đến hàng đơn vị)", "a": 72, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: (200) / (278) × 100 = 72 %"], "ans": "72"}, {"q": "Năm 2020, Nam Phi có 59,3 triệu dân, nhóm từ 65 tuổi trở lên chiếm 6%. Tính số dân từ 65 tuổi trở lên (triệu người, làm tròn đến 1 chữ số thập phân)", "a": 3.6, "unit": "triệu người", "solution": ["Công thức: Số dân nhóm tuổi = (Tổng dân số × Tỉ lệ nhóm) / 100", "Thế số: (59,3 × 6) / (100) = 3,6 triệu người"], "ans": "3,6"}, {"q": "Năm 2020, trữ lượng vàng của Nam Phi là 2,7 nghìn tấn, thế giới là 20,8 nghìn tấn. Tính tỉ trọng trữ lượng vàng của Nam Phi so với thế giới (%), làm tròn đến hàng đơn vị", "a": 13, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: (2,7) / (20,8) × 100 = 13 %"], "ans": "13"}, {"q": "Năm 2020, Nam Phi có 59,3 triệu dân, nhóm từ 15–64 tuổi chiếm 65%. Tính số dân trong độ tuổi này (triệu người, làm tròn đến 1 chữ số thập phân)", "a": 38.5, "unit": "triệu người", "solution": ["Công thức: Số dân nhóm tuổi = (Tổng dân số × Tỉ lệ nhóm) / 100", "Thế số: (59,3 × 65) / (100) = 38,5 triệu người"], "ans": "38,5"}, {"q": "Năm 2020, trữ lượng man-gan của Nam Phi là 520 triệu tấn, thế giới là 650 triệu tấn. Tính tỉ trọng trữ lượng man-gan của Nam Phi so với thế giới (%), làm tròn đến hàng đơn vị", "a": 80, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: (520) / (650) × 100 = 80 %"], "ans": "80"}, {"q": "Năm 2023, Nam Phi sản xuất 228 270,8 tấn lúa, dân số là 52 300 400 người. Tính sản lượng lúa bình quân đầu người (kg/người, làm tròn đến 1 chữ số thập phân)", "a": 4.4, "unit": "kg/người", "solution": ["Công thức: Sản lượng bình quân = (Sản lượng tấn × 10³) / Dân số", "Thế số: (228 270,8 × 10³) / (52 300 400) = 4,4 kg/người"], "ans": "4,4"}, {"q": "Năm 2020, Nam Phi xuất khẩu 85,2 tỉ USD, nhập khẩu 68,9 tỉ USD. Tính cán cân xuất nhập khẩu (tỉ USD, làm tròn đến hàng đơn vị)", "a": 16, "unit": "tỉ USD", "solution": ["Công thức: Cán cân XNK = Xuất khẩu − Nhập khẩu", "Thế số: 85,2 − 68,9  = 16 tỉ USD"], "ans": "16"}, {"q": "Năm 2021, tổng trị giá xuất nhập khẩu của Nam Phi là 235,6 tỉ USD, cán cân xuất nhập khẩu là 25,8 tỉ USD. Tính trị giá nhập khẩu (tỉ USD, làm tròn đến hàng đơn vị)", "a": 105, "unit": "tỉ USD", "solution": ["Công thức: Nhập khẩu = (Tổng XNK − Cán cân XNK) / 2", "Thế số: (235,6 − 25,8) / (2) = 105 tỉ USD"], "ans": "105"}, {"q": "Năm 2021, Nam Phi xuất khẩu 130,7 tỉ USD, cán cân xuất nhập khẩu là 25,8 tỉ USD. Tính tổng trị giá xuất nhập khẩu (tỉ USD, làm tròn đến hàng đơn vị)", "a": 236, "unit": "tỉ USD", "solution": ["Công thức: Nhập khẩu = Xuất khẩu − Cán cân", "Thế số: 130,7 − (25,8) = 104,9 tỉ USD", "Công thức: Tổng XNK = Xuất khẩu + Nhập khẩu", "Thế số: 130,7 + 104,9 = 236 tỉ USD"], "ans": "236"}, {"q": "Năm 2024, Nhật Bản có 122 861 407 người, trong đó 80 886 544 người trong độ tuổi 15–64. Tính tỉ lệ dân số trong độ tuổi này (%), làm tròn đến 1 chữ số thập phân", "a": 65.8, "unit": "%", "solution": ["Công thức: Tỉ lệ nhóm tuổi = (Dân số nhóm / Tổng dân số) × 100", "Thế số: (80 886 544) / (122 861 407) × 100 = 65,8 %"], "ans": "65,8"}, {"q": "Năm 2020, Nhật Bản có diện tích trồng lúa 1 462 nghìn ha, sản lượng 9 708 nghìn tấn. Tính năng suất lúa (tạ/ha, làm tròn đến hàng đơn vị)", "a": 66, "unit": "tạ/ha", "solution": ["Công thức: Năng suất = (Sản lượng / Diện tích)", "Thế số: (9 708) / (1 462) × 10 = 66 tạ/ha"], "ans": "66"}, {"q": "Diện tích Nhật Bản là 378 nghìn km², dân số năm 2020 là 126,2 triệu người. Tính mật độ dân số (người/km², làm tròn đến hàng đơn vị)", "a": 334, "unit": "người/km²", "solution": ["Công thức: Mật độ dân số = Số dân / Diện tích", "Thế số: (126,20 × 10⁶) / (378 × 10³) = 334 người/km²"], "ans": "334"}, {"q": "Dân số Nhật Bản năm 2010 là 128 triệu người, năm 2020 là 126,2 triệu người. Tính số dân giảm đi (triệu người, làm tròn đến 1 chữ số thập phân)", "a": 1.8, "unit": "triệu người", "solution": ["Công thức: Chênh lệch = Giá trị sau − Giá trị trước", "Thế số: 128 − 126,2 = 1,8 triệu người"], "ans": "1,8"}, {"q": "Năm 2020, Nhật Bản xuất khẩu 641,3 tỉ USD, nhập khẩu 635,4 tỉ USD. Tính giá trị xuất siêu (tỉ USD, làm tròn đến 1 chữ số thập phân)", "a": 5.9, "unit": "tỉ USD", "solution": ["Công thức: Cán cân XNK = Xuất khẩu − Nhập khẩu", "Thế số: 641,3 − 635,4 = 5,9 tỉ USD"], "ans": "5,9"}, {"q": "Sản lượng gỗ tròn khai thác của Nhật Bản năm 2000 là 18,1 triệu m³, năm 2020 là 30,3 triệu m³. Tính tốc độ tăng trưởng năm 2020 so với năm 2000 (%, lấy năm 2000 = 100%, làm tròn đến 1 chữ số thậpphân)", "a": 167.4, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng = (Giá trị năm cần tính / Giá trị năm gốc) × 100", "Thế số: (30,3) / (18,1) × 100 = 167,4 %"], "ans": "167,4"}, {"q": "Năm 2020, Nhật Bản có 126,2 triệu dân, trong đó nhóm 15–64 tuổi chiếm 59%. Tính số dân trong nhóm tuổi này (triệu người, làm tròn đến 1 chữ số thập phân)", "a": 74.5, "unit": "triệu người", "solution": ["Công thức: Số dân nhóm tuổi = (Tổng dân số × Tỉ lệ nhóm) / 100", "Thế số: (126,2 × 59) / (100) = 74,5 triệu người"], "ans": "74,5"}, {"q": "GDP Nhật Bản năm 1990 là 3 132 tỉ USD, năm 2020 là 5 040,1 tỉ USD. Tính GDP năm 2020 gấp bao nhiêu lần năm 1990 (lần, làm tròn đến 1 chữ số thập phân)", "a": 1.6, "unit": "lần", "solution": ["Công thức: Số lần = Giá trị cần so sánh / Giá trị gốc", "Thế số: (5 040,1) / (3 132) = 1,6 lần"], "ans": "1,6"}, {"q": "Nhật Bản xuất khẩu 775,1 tỉ USD, nhập khẩu 788,7 tỉ USD. Tính cán cân xuất nhập khẩu (tỉ USD, làm tròn đến 1 chữ số thập phân)", "a": -13.6, "unit": "tỉ USD", "solution": ["Công thức: Cán cân XNK = Xuất khẩu − Nhập khẩu", "Thế số: 775,1 − 788,7 = -13,6 tỉ USD"], "ans": "-13,6"}, {"q": "Năm 2020, ODA của Nhật Bản đạt 13,7 tỉ USD, thế giới đạt 194,1 tỉ USD. Tính tỉ trọng ODA của Nhật Bản so với thế giới (%).(àm tròn đến 1 chữ số thập phân)", "a": 7.1, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: (13,7) / (194,1) × 100 = 7,1 %"], "ans": "7,1"}, {"q": "Năm 2020, Nhật Bản có 126,2 triệu dân, diện tích 378 nghìn km². Tính mật độ dân số (người/km², làm tròn đến hàng đơn vị)", "a": 334, "unit": "người/km²", "solution": ["Công thức: Mật độ dân số = Số dân / Diện tích", "Thế số: (126,2 × 10⁶) / (378 × 10³) = 334 người/km²"], "ans": "334"}, {"q": "Năm 2020, dân số Nhật Bản gồm: nhóm 0–14 tuổi có 15,1 triệu người, nhóm 15–64 tuổi có 74,5 triệu người, nhóm từ 65 tuổi trở lên có 36,6 triệu người. Tính tỉ trọng nhóm 0–14 tuổi trong tổng dân số (%), (làm tròn đến hàng đơn vị)", "a": 12, "unit": "%", "solution": ["Công thức: Tổng dân số = Tổng ba nhóm tuổi", "Thế số: 15,1 + 74,5 + 36,6 = 126,20 triệu người", "Công thức: Tỉ trọng nhóm 0–14 tuổi = (Dân số nhóm / Tổng dân số) × 100", "Thế số: (15,1) / (126,2) × 100 = 12 %"], "ans": "12"}, {"q": "Dân số Nhật Bản các năm 2005, 2010, 2015 và 2020 lần lượt là 127,7; 128,0; 127,0 và 126,2 triệu người. Tính dân số năm 2020 gấp bao nhiêu lần năm 2010 (lần, làm tròn đến 2 chữ số thập phân)", "a": 0.99, "unit": "lần", "solution": ["Công thức: Số lần = Dân số 2020 / Dân số 2010", "Thế số: (126,2) / (128,0) = 0,99 lần"], "ans": "0,99"}, {"q": "Năm 2020, GDP Nhật Bản đạt 5 040 tỉ USD, dân số là 126,2 triệu người. Tính GDP bình quân đầu người (nghìn USD/người, làm tròn đến 1 chữ số thập phân)", "a": 39.9, "unit": "nghìn USD/người", "solution": ["Công thức: Bình quân đầu người = GDP (hoặc GNI) / Dân số", "Thế số: (5 040) / (126,2) = 39,9 nghìn USD/người"], "ans": "39,9"}, {"q": "Năm 2020, diện tích trồng lúa của Nhật Bản là 1 462 nghìn ha, sản lượng đạt 9 708 nghìn tấn. Tính năng suất lúa (tạ/ha, làm tròn đến 1 chữ số thập phân)", "a": 66.4, "unit": "tạ/ha", "solution": ["Công thức: Năng suất = (Sản lượng / Diện tích) × 10", "Thế số: (9 708) / (1 462) × 10 = 66,4 tạ/ha"], "ans": "66,4"}, {"q": "Dân số Nhật Bản năm 2005 là 127,7 triệu người, năm 2020 là 126,2 triệu người. Tính dân số năm 2020 gấp bao nhiêu lần năm 2005 (lần, làm tròn đến 2 chữ số thập phân)", "a": 0.99, "unit": "lần", "solution": ["Công thức: Số lần = Giá trị cần so sánh / Giá trị gốc", "Thế số: (126,2) / (127,7) = 0,99 lần"], "ans": "0,99"}, {"q": "Năm 2020, Nhật Bản xuất khẩu 641,3 tỉ USD, nhập khẩu 635,4 tỉ USD. Tính giá trị xuất siêu (tỉ USD, làm tròn đến 1 chữ số thập phân)", "a": 5.9, "unit": "tỉ USD", "solution": ["Công thức: Cán cân XNK = Xuất khẩu − Nhập khẩu", "Thế số: 641,3 − 635,4 = 5,9 tỉ USD"], "ans": "5,9"}, {"q": "Năm 2020, Nhật Bản có 126,2 triệu dân, tỉ lệ dân thành thị là 91,8%. Tính số dân thành thị (triệu người, làm tròn đến hàng đơn vị)", "a": 116, "unit": "triệu người", "solution": ["Công thức: Giá trị thành phần = (Tổng × Tỉ lệ) / 100", "Thế số: (126,2 × 91,8) / (100) = 116 triệu người"], "ans": "116"}, {"q": "Năm 2020, Nhật Bản xuất khẩu 641,3 tỉ USD, cán cân xuất nhập khẩu là 5,9 tỉ USD. Tính trị giá nhập khẩu (tỉ USD, làm tròn đến hàng đơn vị)", "a": 635, "unit": "tỉ USD", "solution": ["Công thức: Giá trị nhập khẩu = Xuất khẩu − Cán cân", "Thế số: 641,3 − (5,9) = 635 tỉ USD"], "ans": "635"}, {"q": "Năm 2022, GDP thế giới đạt 100,9 nghìn tỉ USD, Nhật Bản chiếm 4,2%. Tính GDP Nhật Bản (nghìn tỉ USD, làm tròn đến 1 chữ số thập phân)", "a": 4.2, "unit": "nghìn tỉ USD", "solution": ["Công thức: Giá trị thành phần = (Tổng × Tỉ lệ) / 100", "Thế số: (100,9 × 4,2) / (100) = 4,2 nghìn tỉ USD"], "ans": "4,2"}, {"q": "Năm 2020, Nhật Bản xuất khẩu hàng hóa và dịch vụ đạt 785,4 tỉ USD, cán cân xuất nhập khẩu là -0,8 tỉ USD. Tính tổng trị giá xuất nhập khẩu (tỉ USD, làm tròn đến hàng đơn vị)", "a": 1572, "unit": "tỉ USD", "solution": ["Công thức: Nhập khẩu = Xuất khẩu − Cán cân", "Thế số: 785,4 − (-0,8) = 786,2 tỉ USD", "Công thức: Tổng XNK = Xuất khẩu + Nhập khẩu", "Thế số: 785,4 + 786,2 = 1 572 tỉ USD"], "ans": "1 572"}, {"q": "Năm 2021, EU có 447,1 triệu dân, diện tích 4,233 triệu km². Tính mật độ dân số (người/km², làm tròn đến hàng đơn vị)", "a": 106, "unit": "người/km²", "solution": ["Công thức: Mật độ dân số = Số dân / Diện tích", "Thế số: (447,1 × 10⁶) / (4,233 × 10⁶) ≈ 106 người/km²"], "ans": "106"}, {"q": "Năm 2021, EU có GDP 17,2 nghìn tỉ USD, dân số 447,1 triệu người. Tính GDP bình quân đầu người (nghìn USD/người, làm tròn đến hàng đơn vị)", "a": 38, "unit": "nghìn USD/người", "solution": ["Công thức: GDP/người = GDP / Dân số", "Thế số: (17,2 × 10¹²) / (447,1 × 10⁶) ≈ 38 470 USD/người ≈ 38 nghìn USD/người"], "ans": "38"}, {"q": "GDP EU các năm 1957, 1995, 2007, 2013 và 2021 lần lượt là 1,1; 8,3; 14,7; 15,3 và 17,2 nghìn tỉ USD. Tính tốc độ tăng trưởng GDP năm 2021 so với năm 1957 (%, lấy năm 1957 = 100%, làm tròn đến hàng đơn vị)", "a": 1564, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng = (2021 / 1957) × 100", "Thế số: (17,2) / (1,1) × 100 = 1 564 %"], "ans": "1 564"}, {"q": "Năm 2021, GDP EU đạt 17 177,4 tỉ USD, GDP thế giới đạt 96 513,1 tỉ USD. Tính tỉ trọng GDP EU so với thế giới (%), làm tròn đến hàng đơn vị", "a": 18, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: (17 177,4) / (96 513,1) × 100 = 18 %"], "ans": "18"}, {"q": "Năm 2021, EU xuất khẩu 8 670,6 tỉ USD, nhập khẩu 8 016,6 tỉ USD. Tính cán cân xuất nhập khẩu (tỉ USD, làm tròn đến hàng đơn vị)", "a": 654, "unit": "tỉ USD", "solution": ["Công thức: Cán cân XNK = Xuất khẩu − Nhập khẩu", "Thế số: 8 670,6 − 8 016,6 = 654 tỉ USD"], "ans": "654"}, {"q": "Năm 2021, GDP EU đạt 17 177,4 tỉ USD, trong đó Đức chiếm 24,8%. Tính GDP của Đức (tỉ USD, làm tròn đến hàng đơn vị)", "a": 4260, "unit": "tỉ USD", "solution": ["Công thức: Giá trị thành phần = (Tổng × Tỉ lệ) / 100", "Thế số: (17 177,4 × 24,8) / (100) = 4 260 tỉ USD"], "ans": "4 260"}, {"q": "Năm 2021, tổng trị giá xuất nhập khẩu EU là 16 687,2 tỉ USD, cán cân xuất nhập khẩu là 654 tỉ USD. Tính trị giá xuất khẩu (tỉ USD, làm tròn đến hàng đơn vị)", "a": 8671, "unit": "tỉ USD", "solution": ["Công thức: Xuất khẩu = (Tổng XNK + Cán cân XNK) / 2", "Thế số: (16 687,2 + 654) / (2) = 8 671 tỉ USD"], "ans": "8 671"}, {"q": "Tổng trị giá xuất nhập khẩu EU năm 2010 là 11 498 tỉ USD, năm 2021 là 16 687,2 tỉ USD. Tính năm 2021 tăng gấp bao nhiêu lần năm 2010 (lần, làm tròn đến 2 chữ số thập phân)", "a": 1.45, "unit": "lần", "solution": ["Công thức: Số lần = Giá trị cần so sánh / Giá trị gốc", "Thế số: (16 687,2) / (11 498) = 1,45 lần"], "ans": "1,45"}, {"q": "Năm 2021, EU có tổng trị giá xuất nhập khẩu 16 687,2 tỉ USD, xuất khẩu đạt 8 670,6 tỉ USD. Tính tỉ lệ xuất siêu (%), làm tròn đến 1 chữ số thập phân", "a": 8.2, "unit": "%", "solution": ["Công thức: Nhập khẩu = Tổng XNK − Xuất khẩu", "Thế số: 16 687,2 − 8 670,6 = 8 016,60 tỉ USD", "Công thức: Xuất siêu = Xuất khẩu − Nhập khẩu", "Thế số: 8 670,6 − 8 016,6 = 654 tỉ USD", "Công thức: Tỉ lệ xuất siêu = (Xuất siêu / Nhập khẩu) × 100", "Thế số: (654) / (8 016,6) × 100 = 8,2 %"], "ans": "8,2"}, {"q": "Năm 2000, tổng vốn đầu tư nước ngoài vào các nước đạt 1,4 tỉ USD; năm 2021 đạt 1 600 tỉ USD. Tính năm 2021 gấp bao nhiêu lần năm 2000 (lần, làm tròn đến hàng đơn vị)", "a": 1143, "unit": "lần", "solution": ["Công thức: Số lần = Giá trị cần so sánh / Giá trị gốc", "Thế số: (1 600) / (1,4) = 1 143 lần"], "ans": "1 143"}, {"q": "Năm 2021, Ca-na-đa có GDP 1 990,8 tỉ USD, dân số 37 triệu người. Tính GDP bình quân đầu người (USD/người, làm tròn đến hàng đơn vị)", "a": 53805, "unit": "USD/người", "solution": ["Công thức: GDP/người = GDP/ Dân số", "Thế số: (1 990,8) / (37) × 10³ = 53 805 USD/người"], "ans": "53 805"}, {"q": "Năm 2021, thế giới có 2,3 tỉ người thiếu dinh dưỡng, chiếm 29,3% dân số. Tính dân số thế giới (tỉ người, làm tròn đến 2 chữ số thập phân)", "a": 7.85, "unit": "tỉ người", "solution": ["Công thức: Dân số thế giới = (Số người thiếu dinh dưỡng × 100) / Tỉ lệ", "Thế số: (2,3 × 100) / (29,30) = 7,85 tỉ người"], "ans": "7,85"}, {"q": "Năm 2020, dân số thế giới là 7,795 tỉ người, nhóm 0–14 tuổi chiếm 25,4%, nhóm 15–64 tuổi chiếm 65,3%, nhóm trên 65 tuổi chiếm 9,3%. Tính số dân nhóm 15–64 tuổi (tỉ người, làm tròn đến 2 chữ số thập phân)", "a": 5.09, "unit": "tỉ người", "solution": ["Công thức: Số dân 15–64 tuổi = (Tổng dân số × Tỉ lệ nhóm) / 100", "Thế số: (7,795 × 65,3) / (100) = 5,09 tỉ người"], "ans": "5,09"}, {"q": "Số dân đầu năm 2020 của Tây Nam Á là 396,2 triệu người, cuối năm là 402,5 triệu người. Tính tỉ lệ gia tăng dân số năm 2020 (%), làm tròn đến 1 chữ số thập phân", "a": 1.6, "unit": "%", "solution": ["Công thức: Tỉ lệ gia tăng = [(Dân số cuối năm − Đầu năm) / Đầu năm] × 100", "Thế số: (402,5 − 396,2) / (396,2) × 100 = 1,6 %"], "ans": "1,6"}, {"q": "Năm 2020, GDP thế giới đạt 84 906,8 tỉ USD, Tây Nam Á đạt 3 184,2 tỉ USD. Tính tỉ trọng GDP của Tây Nam Á so với thế giới (%), làm tròn đến 2 chữ số thập phân", "a": 3.75, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: (3 184,2) / (84 906,8) × 100 = 3,75 %"], "ans": "3,75"}, {"q": "Năm 2020, GDP Tây Nam Á đạt 3 184,2 tỉ USD, trong đó dịch vụ chiếm 57,2%. Tính giá trị khu vực dịch vụ (tỉ USD), làm tròn đến hàng đơn vị", "a": 1821.0, "unit": "tỉ USD", "solution": ["Công thức: Giá trị thành phần = (Tổng giá trị × Tỉ lệ) / 100", "Thế số: 3 184,2 × 57,2 / 100 = 1 821,3624 ≈ 1 821 tỉ USD"], "ans": "1 821"}, {"q": "Năm 2020, Tây Nam Á có 402,5 triệu dân, tỉ lệ dân thành thị là 72%. Tính số dân nông thôn (triệu người), làm tròn đến hàng đơn vị", "a": 113, "unit": "triệu người", "solution": ["Công thức: Tỉ lệ còn lại = 100 − Tỉ lệ đã biết", "Thế số: 100 − 72 = 28 %", "Công thức: Giá trị thành phần = (Tổng giá trị × Tỉ lệ) / 100", "Thế số: (402,5 × 28) / (100) = 113 triệu người"], "ans": "113"}, {"q": "Năm 2020, Hoa Kỳ xuất khẩu 2 148,6 tỉ USD, nhập khẩu 2 776,1 tỉ USD. Tính tỉ trọng nhập khẩu trong tổng trị giá xuất nhập khẩu (%), làm tròn đến hàng đơn vị", "a": 56, "unit": "%", "solution": ["Công thức: Tổng XNK = Xuất khẩu + Nhập khẩu", "Thế số: 2 148,6 + 2 776,1 = 4 924,7 tỉ USD", "Công thức: Tỉ trọng NK = (Nhập khẩu / Tổng XNK) × 100", "Thế số: (2 776,1) / (4 924,7) × 100 = 56 %"], "ans": "56"}, {"q": "Sản lượng dầu mỏ của Hoa Kỳ năm 2000 là 347,6 triệu tấn, năm 2020 là 712,7 triệu tấn. Tính tốc độ tăng trưởng năm 2020 so với năm 2000 (%, lấy năm 2000 = 100%), làm tròn đến hàng đơn vị", "a": 205, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng = (Giá trị năm cần tính / Giá trị năm gốc) × 100", "Thế số: (712,7) / (347,6) × 100 = 205 %"], "ans": "205"}, {"q": "Năm 2020, Hoa Kỳ xuất khẩu 1 424,9 tỉ USD, nhập khẩu 2 406,9 tỉ USD. Tính cán cân xuất nhập khẩu (tỉ USD), làm tròn đến hàng đơn vị", "a": -982, "unit": "tỉ USD", "solution": ["Công thức: Cán cân XNK = Xuất khẩu − Nhập khẩu", "Thế số: 1 424,9 − 2 406,9 = -982 tỉ USD"], "ans": "-982"}, {"q": "Sản lượng điện của Hoa Kỳ năm 2000 là 4 052,3 tỉ kWh, năm 2020 là 4 286,6 tỉ kWh. Tính tốc độ tăng trưởng năm 2020 so với năm 2000 (%, lấy năm 2000 = 100%), làm tròn đến 1 chữ số thập phân", "a": 105.8, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng = (Giá trị năm cần tính / Giá trị năm gốc) × 100", "Thế số: (4 286,6) / (4 052,3) × 100 = 105,8 %"], "ans": "105,8"}, {"q": "Năm 2000, 2010 và 2020, Hoa Kỳ có trị giá nhập siêu lần lượt là 381,1; 532,4 và 627,5 tỉ USD. Tính trị giá nhập siêu trung bình của ba năm (tỉ USD), làm tròn đến hàng đơn vị", "a": 514, "unit": "tỉ USD", "solution": ["Công thức: Nhập siêu trung bình = Tổng nhập siêu các năm / 3", "Thế số: (381,1 + 532,4 + 627,5) / (3) = 514 tỉ USD"], "ans": "514"}, {"q": "GDP Hoa Kỳ năm 2005 là 13 039 tỉ USD, năm 2020 là 20 893 tỉ USD. Tính tốc độ tăng trưởng năm 2020 so với năm 2005 (%, lấy năm 2005 = 100%), làm tròn đến hàng đơn vị", "a": 160, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng = (Giá trị năm cần tính / Giá trị năm gốc) × 100", "Thế số: (20 893) / (13 039) × 100 = 160 %"], "ans": "160"}, {"q": "Năm 2020, GDP Hoa Kỳ đạt 20 893,74 tỉ USD, GDP châu Phi đạt 2 350,14 tỉ USD. Tính GDP Hoa Kỳ gấp bao nhiêu lần GDP châu Phi (lần), làm tròn đến 1 chữ số thập phân", "a": 8.9, "unit": "lần", "solution": ["Công thức: Số lần = Giá trị cần so sánh / Giá trị gốc", "Thế số: (20 893,74) / (2 350,14) = 8,9 lần"], "ans": "8,9"}, {"q": "Năm 2020, tổng trị giá xuất nhập khẩu hàng hóa và dịch vụ của Hoa Kỳ là 4 924,7 tỉ USD, cán cân xuất nhập khẩu là -627,5 tỉ USD. Tính trị giá nhập khẩu (tỉ USD), làm tròn đến hàng đơn vị", "a": 2776, "unit": "tỉ USD", "solution": ["Công thức: Giá trị nhập khẩu = (Tổng XNK − Cán cân XNK) / 2", "Thế số: (4 924,7 − -627,5) / (2) = 2 776 tỉ USD"], "ans": "2 776"}, {"q": "GDP Hoa Kỳ năm 2005 là 13 039,2 tỉ USD, năm 2021 là 22 996,1 tỉ USD. Tính tốc độ tăng trưởng năm 2021 so với năm 2005 (%, lấy năm 2005 = 100%), làm tròn đến hàng đơn vị", "a": 176, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng = (Giá trị năm cần tính / Giá trị năm gốc) × 100", "Thế số: (22 996,1) / (13 039,20) × 100 = 176 %"], "ans": "176"}, {"q": "Năm 2020, Hoa Kỳ xuất khẩu 1 424,9 tỉ USD, nhập khẩu 2 406,9 tỉ USD. Tính cán cân xuất nhập khẩu hàng hóa (tỉ USD), làm tròn đến hàng đơn vị", "a": -982, "unit": "tỉ USD", "solution": ["Công thức: Cán cân XNK = Xuất khẩu − Nhập khẩu", "Thế số: 1 424,9 − 2 406,9 = -982 tỉ USD"], "ans": "-982"}, {"q": "Năm 2020, Hoa Kỳ xuất khẩu 2 148,6 tỉ USD, nhập khẩu 2 776,1 tỉ USD. Tính cán cân xuất nhập khẩu (tỉ USD), làm tròn đến hàng đơn vị", "a": -628, "unit": "tỉ USD", "solution": ["Công thức: Cán cân XNK = Xuất khẩu − Nhập khẩu", "Thế số: 2 148,6 − 2 776,1 = -628 tỉ USD"], "ans": "-628"}, {"q": "GDP Hoa Kỳ năm 2005 là 13 039,2 tỉ USD, năm 2021 là 22 996,1 tỉ USD. Tính tốc độ tăng trưởng năm 2021 so với năm 2005 (%, lấy năm 2005 = 100%), làm tròn đến hàng đơn vị", "a": 176.0, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng = (GDP 2021 / GDP 2005) × 100", "Thế số: (22 996,1) / (13 039,2) × 100 = 176 %"], "ans": "176"}, {"q": "Năm 2020, GDP thế giới đạt 84 906,81 tỉ USD, GDP Hoa Kỳ đạt 20 893,74 tỉ USD. Tính tỉ trọng GDP Hoa Kỳ so với thế giới (%), làm tròn đến hàng đơn vị", "a": 25, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: (20 893,74) / (84 906,81) × 100 = 25 %"], "ans": "25"}, {"q": "Năm 2020, Hoa Kỳ có 273,9 triệu dân thành thị, tổng dân số là 331,5 triệu người. Tính tỉ lệ dân thành thị (%), làm tròn đến hàng đơn vị", "a": 83, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: (273,9) / (331,5) × 100 = 83 %"], "ans": "83"}, {"q": "Năm 2020, Hoa Kỳ có diện tích 9,8 triệu km², dân số 331,5 triệu người. Tính mật độ dân số (người/km²), làm tròn đến hàng đơn vị", "a": 34, "unit": "người/km²", "solution": ["Công thức: Mật độ dân số = Số dân / Diện tích", "Thế số: (331,5 × 10⁶) / (9,8 × 10⁶) = 34 người/km²"], "ans": "34"}, {"q": "Năm 2020, Hoa Kỳ xuất khẩu 2 148,6 tỉ USD, nhập khẩu 2 776,1 tỉ USD. Tính tổng trị giá xuất nhập khẩu (tỉ USD), làm tròn đến hàng đơn vị", "a": 4925, "unit": "tỉ USD", "solution": ["Công thức: Tổng XNK = Xuất khẩu + Nhập khẩu", "Thế số: 2 148,6 + 2 776,1 = 4 925 tỉ USD"], "ans": "4 925"}, {"q": "Năm 2020, GDP thế giới đạt 84 906,81 tỉ USD, GDP Hoa Kỳ đạt 20 893,74 tỉ USD. Tính tỉ trọng GDP Hoa Kỳ so với thế giới (%), làm tròn đến hàng đơn vị", "a": 25, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: (20 893,74) / (84 906,81) × 100 = 25 %"], "ans": "25"}, {"q": "Năm 2000 và 2020, Hoa Kỳ xuất khẩu hàng hóa và dịch vụ lần lượt đạt 1 096,1 và 2 148,6 tỉ USD. Tính năm 2020 gấp bao nhiêu lần năm 2000 (lần), làm tròn đến 2 chữ số thập phân", "a": 1.96, "unit": "lần", "solution": ["Công thức: Số lần = Giá trị 2020 / Giá trị 2000", "Thế số: (2 148,6) / (1 096,1) = 1,96 lần"], "ans": "1,96"}, {"q": "Năm 2020, Hoa Kỳ xuất khẩu 2 148,6 tỉ USD, nhập khẩu 2 776,1 tỉ USD. Tính tỉ trọng xuất khẩu trong tổng trị giá xuất nhập khẩu (%), làm tròn đến 1 chữ số thập phân", "a": 43.6, "unit": "%", "solution": ["Công thức: Tổng XNK = Xuất khẩu + Nhập khẩu", "Thế số: 2 148,6 + 2 776,1 = 4 924,7 tỉ USD", "Công thức: Tỉ trọng XK = (Xuất khẩu / Tổng XNK) × 100", "Thế số: (2 148,6) / (4 924,7) × 100 = 43,6 %"], "ans": "43,6"}, {"q": "Năm 2020,Hoa Kỳ đón 45 triệu lượt khách quốc tế, doanh thu du lịch đạt 84 205 triệu USD. Tính chi tiêu bình quân mỗi lượt khách (USD/lượt), làm tròn đến hàng đơn vị", "a": 1871, "unit": "USD/lượt", "solution": ["Công thức: Chi tiêu bình quân = Tổng doanh thu / Số lượt khách", "Thế số: (84 205) / (45) = 1 871 USD/lượt"], "ans": "1 871"}, {"q": "Năm 2022, GDP Hoa Kỳ đạt 25 439,7 tỉ USD, GDP Trung Quốc đạt 17 963,2 tỉ USD. Tính GDP Hoa Kỳ gấp bao nhiêu lần Trung Quốc (lần), làm tròn đến 1 chữ số thập phân", "a": 1.4, "unit": "lần", "solution": ["Công thức: Số lần = Giá trị cần so sánh / Giá trị gốc", "Thế số: (25 439,7) / (17 963,2) = 1,4 lần"], "ans": "1,4"}, {"q": "Năm 2021, đầu tư ra nước ngoài của thế giới đạt 2 120,2 tỉ USD, Hoa Kỳ đạt 421,8 tỉ USD. Tính tỉ trọng đầu tư ra nước ngoài của Hoa Kỳ so với thế giới (%), làm tròn đến hàng đơn vị", "a": 20, "unit": "%", "solution": ["Công thức: Tỉ trọng = (Giá trị thành phần / Tổng giá trị) × 100", "Thế số: (421,8) / (2 120,2) × 100 = 20 %"], "ans": "20"}, {"q": "Năm 2020, Hoa Kỳ có 331,5 triệu dân, GDP đạt 20 893,7 tỉ USD. Tính GDP bình quân đầu người (nghìn USD/người), làm tròn đến hàng đơn vị", "a": 63, "unit": "nghìn USD/người", "solution": ["Công thức: Bình quân đầu người = GDP (hoặc GNI) / Dân số", "Thế số: (20 893,7) / (331,5) = 63 nghìn USD/người"], "ans": "63"}, {"q": "Năm 2020, Hoa Kỳ có 331,5 triệu dân, nhóm tuổi 0–14 chiếm 18,4%. Tính số dân nhóm tuổi này (triệu người), làm tròn đến hàng đơn vị", "a": 61, "unit": "triệu người", "solution": ["Công thức: Dân số nhóm tuổi = (Tổng dân số × Tỉ lệ) / 100", "Thế số: (331,5 × 18,4) / (100) = 61 triệu người"], "ans": "61"}, {"q": "Dân số Hoa Kỳ đầu năm 2020 là 329,511 triệu người, cuối năm là 331,5 triệu người. Tính tỉ lệ gia tăng dân số năm 2020 (%), làm tròn đến 1 chữ số thập phân", "a": 0.6, "unit": "%", "solution": ["Công thức: Tỉ lệ gia tăng = [(Dân số cuối năm − Đầu năm) / Đầu năm] × 100", "Thế số: (331,5 − 329,511) / (329,511) × 100 = 0,6 %"], "ans": "0,6"}, {"q": "Năm 2020, Hoa Kỳ xuất khẩu 2 148,6 tỉ USD, cán cân xuất nhập khẩu là -627,5 tỉ USD. Tính tổng trị giá xuất nhập khẩu (tỉ USD), làm tròn đến hàng đơn vị", "a": 4925, "unit": "tỉ USD", "solution": ["Công thức: Nhập khẩu = Xuất khẩu − Cán cân XNK", "Thế số: 2 148,6 − (-627,5) = 2 776,1 tỉ USD", "Công thức: Tổng XNK = Xuất khẩu + Nhập khẩu", "Thế số: 2 148,6 + 2 776,1 = 4 925 tỉ USD"], "ans": "4 925"}, {"q": "Năm 2020, tổng trị giá xuất nhập khẩu của Hoa Kỳ là 4 924,7 tỉ USD, trị giá xuất khẩu bằng 77,4% trị giá nhập khẩu. Tính trị giá xuất khẩu (tỉ USD), làm tròn đến hàng đơn vị", "a": 2149, "unit": "tỉ USD", "solution": ["Công thức: Xuất khẩu = (Tổng XNK × 77,4) / (100 + 77,4)", "Thế số: (4 924,7 × 77,4) / (177,4) = 2 149 tỉ USD"], "ans": "2 149"}, {"q": "Năm 2020, Liên bang Nga có 145,9 triệu dân, trong đó dân thành thị là 109,1 triệu người. Tính tỉ lệ dân nông thôn (%), làm tròn đến hàng đơn vị", "a": 25, "unit": "%", "solution": ["Công thức: Giá trị còn lại = Tổng − Giá trị đã biết", "Thế số: 145,9 − 109,1 = 36,8 đơn vị theo đề", "Công thức: Tỉ trọng = (Giá trị còn lại / Tổng) × 100", "Thế số: (36,8) / (145,9) × 100 = 25 %"], "ans": "25"}, {"q": "Năm 2020, Liên bang Nga có sản lượng thủy sản khai thác là 5 081,0 nghìn tấn, nuôi trồng là 219,2 nghìn tấn. Tính tỉ trọng thủy sản nuôi trồng trong tổng sản lượng (%), làm tròn đến hàng đơn vị", "a": 4, "unit": "%", "solution": ["Công thức: Tổng thủy sản = Khai thác + Nuôi trồng", "Thế số: 5 081,0 + 219,2 = 5 300,2 nghìn tấn", "Công thức: Tỉ trọng nuôi trồng = (Nuôi trồng / Tổng) × 100", "Thế số: (219,2) / (5 300,2) × 100 = 4 %"], "ans": "4"}, {"q": "Năm 2020, GDP Liên bang Nga đạt 1 489 tỉ USD, dân số là 145,9 triệu người. Tính GDP bình quân đầu người (nghìn USD/người), làm tròn đến hàng đơn vị", "a": 10, "unit": "nghìn USD/người", "solution": ["Công thức: Bình quân đầu người = GDP (hoặc GNI) / Dân số", "Thế số: (1 489) / (145,9) = 10 nghìn USD/người"], "ans": "10"}, {"q": "Năm 2020, Liên bang Nga có diện tích 17 triệu km², dân số 145,9 triệu người. Tính mật độ dân số (người/km²), làm tròn đến hàng đơn vị", "a": 9, "unit": "người/km²", "solution": ["Công thức: Mật độ dân số = Số dân / Diện tích", "Thế số: (145,90 × 10⁶) / (17 × 10⁶) = 9 người/km²"], "ans": "9"}, {"q": "Năm 2020, Liên bang Nga xuất khẩu 378,6 tỉ USD, cán cân xuất nhập khẩu là 73,6 tỉ USD. Tính tổng trị giá xuất nhập khẩu (tỉ USD), làm tròn đến hàng đơn vị", "a": 684, "unit": "tỉ USD", "solution": ["Công thức: Nhập khẩu = Xuất khẩu − Cán cân XNK", "Thế số: 378,6 − 73,6 = 305 tỉ USD", "Công thức: Tổng XNK = Xuất khẩu + Nhập khẩu", "Thế số: 378,6 + 305 = 684 tỉ USD"], "ans": "684"}, {"q": "Năm 2020, Liên bang Nga có 146 triệu dân, tỉ lệ dân nông thôn là 25,2%. Tính số dân thành thị (triệu người), làm tròn đến hàng đơn vị", "a": 109, "unit": "triệu người", "solution": ["Công thức: Tỉ lệ thành thị = 100 − Tỉ lệ nông thôn", "Thế số: 100 − 25,2 = 74,80 %", "Công thức: Giá trị thành phần = (Tổng × Tỉ lệ) / 100", "Thế số: (146 × 74,8) / (100) = 109 triệu người"], "ans": "109"}, {"q": "Năm 2020, tổng trị giá xuất nhập khẩu của Liên bang Nga là 683,6 tỉ USD, cán cân xuất nhập khẩu là 73,6 tỉ USD. Tính trị giá xuất khẩu (tỉ USD), làm tròn đến hàng đơn vị", "a": 379, "unit": "tỉ USD", "solution": ["Công thức: Giá trị xuất khẩu = (Tổng XNK + Cán cân XNK) / 2", "Thế số: (683,60 + 73,60) / (2) = 379 tỉ USD"], "ans": "379"}, {"q": "Năm 2020, Liên bang Nga có 146 triệu dân, tỉ lệ dân nông thôn là 25,2%. Tính số dân nông thôn (triệu người), làm tròn đến hàng đơn vị", "a": 37, "unit": "triệu người", "solution": ["Công thức: Giá trị thành phần = (Tổng giá trị × Tỉ lệ) / 100", "Thế số: (146 × 25,2) / (100) = 37 triệu người"], "ans": "37"}, {"q": "Năm 2020, Liên bang Nga nhập khẩu 239,6 tỉ USD, xuất khẩu 333,4 tỉ USD. Tính cán cân xuất nhập khẩu (tỉ USD), làm tròn đến 1 chữ số thập phân", "a": 93.8, "unit": "tỉ USD", "solution": ["Công thức: Cán cân XNK = Xuất khẩu − Nhập khẩu", "Thế số: 333,4 − 239,6 = 93,8 tỉ USD"], "ans": "93,8"}, {"q": "Năm 2000, Liên bang Nga xuất khẩu 114,4 tỉ USD, năm 2020 đạt 378,6 tỉ USD. Tính tốc độ tăng trưởng xuất khẩu năm 2020 so với năm 2000 (%, lấy năm 2000 = 100%), làm tròn đến hàng đơn vị", "a": 331, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng = (Giá trị năm cần tính / Giá trị năm gốc) × 100", "Thế số: (378,6) / (114,4) × 100 = 331 %"], "ans": "331"}, {"q": "Năm 2020, Liên bang Nga có sản lượng thủy sản khai thác là 5 081,0 nghìn tấn, nuôi trồng là 219,2 nghìn tấn. Tính tỉ trọng thủy sản nuôi trồng trong tổng sản lượng (%), làm tròn đến 1 chữ số thập phân", "a": 4.1, "unit": "%", "solution": ["Công thức: Tổng thủy sản = Khai thác + Nuôi trồng", "Thế số: 5 081,0 + 219,2 = 5 300,2 nghìn tấn", "Công thức: Tỉ trọng nuôi trồng = (Nuôi trồng / Tổng) × 100", "Thế số: (219,2) / (5 300,2) × 100 = 4,1 %"], "ans": "4,1"}, {"q": "Năm 2020, Liên bang Nga có 146 triệu dân, tỉ lệ dân thành thị là 74,8%. Tính số dân nông thôn (triệu người), làm tròn đến hàng đơn vị", "a": 37, "unit": "triệu người", "solution": ["Công thức: Tỉ lệ nông thôn = 100 − Tỉ lệ thành thị", "Thế số: 100 − 74,80 = 25,20 %", "Công thức: Giá trị thành phần = (Tổng × Tỉ lệ) / 100", "Thế số: (146 × 25,20) / (100) = 37 triệu người"], "ans": "37"}, {"q": "Năm 2020, Liên bang Nga có sản lượng thủy sản khai thác là 5 081,0 nghìn tấn, nuôi trồng là 219,2 nghìn tấn. Tính tổng sản lượng thủy sản (nghìn tấn), làm tròn đến hàng đơn vị", "a": 5300, "unit": "nghìn tấn", "solution": ["Công thức: Tổng = Cộng các thành phần", "Thế số: 5 081 + 219,2 = 5 300 nghìn tấn"], "ans": "5 300"}, {"q": "Cán cân xuất nhập khẩu của Liên bang Nga năm 2000 là 51,9 tỉ USD, năm 2020 là 73,6 tỉ USD. Tính cán cân xuất nhập khẩu năm 2020 tăng bao nhiêu so với năm 2000 (tỉ USD), làm tròn đến 1 chữ số thập phân", "a": 21.7, "unit": "tỉ USD", "solution": ["Công thức: Mức tăng cán cân = Cán cân năm 2020 − Năm 2000", "Thế số: 73,6 − 51,9 = 21,7 tỉ USD"], "ans": "21,7"}, {"q": "Năm 2020, tổng trị giá xuất nhập khẩu của Liên bang Nga là 683,6 tỉ USD, cán cân xuất nhập khẩu là 73,6 tỉ USD. Tính trị giá nhập khẩu (tỉ USD), làm tròn đến hàng đơn vị", "a": 305, "unit": "tỉ USD", "solution": ["Công thức: Giá trị nhập khẩu = (Tổng XNK − Cán cân XNK) / 2", "Thế số: (683,6 − 73,6) / (2) = 305 tỉ USD"], "ans": "305"}, {"q": "Năm 2020, Liên bang Nga xuất khẩu 378,6 tỉ USD, cán cân xuất nhập khẩu là 73,6 tỉ USD. Tính tổng trị giá xuất nhập khẩu (tỉ USD), làm tròn đến hàng đơn vị", "a": 684, "unit": "tỉ USD", "solution": ["Công thức: Nhập khẩu = Xuất khẩu − Cán cân XNK", "Thế số: 378,6 − (73,6) = 305 tỉ USD", "Công thức: Tổng XNK = Xuất khẩu + Nhập khẩu", "Thế số: 378,6 + 305 = 684 tỉ USD"], "ans": "684"}, {"q": "Năm 2020, Liên bang Nga có 146 triệu dân, tỉ lệ dân nông thôn là 25,2%. Tính số dân nông thôn (triệu người), làm tròn đến hàng đơn vị", "a": 37, "unit": "triệu người", "solution": ["Công thức: Giá trị thành phần = (Tổng giá trị × Tỉ lệ) / 100", "Thế số: (146 × 25,2) / (100) = 37 triệu người"], "ans": "37"}, {"q": "Năm 2020, Liên bang Nga có 146 triệu dân, tỉ lệ dân thành thị là 74,8%. Tính số dân thành thị (triệu người), làm tròn đến hàng đơn vị", "a": 109, "unit": "triệu người", "solution": ["Công thức: Giá trị thành phần = (Tổng giá trị × Tỉ lệ) / 100", "Thế số: (146 × 74,8) / (100) = 109 triệu người"], "ans": "109"}, {"q": "Năm 2020, tổng trị giá xuất nhập khẩu của Liên bang Nga là 683,6 tỉ USD, cán cân xuất nhập khẩu là 73,6 tỉ USD. Tính trị giá xuất khẩu (tỉ USD), làm tròn đến hàng đơn vị", "a": 379, "unit": "tỉ USD", "solution": ["Công thức: Xuất khẩu = (Tổng XNK + Cán cân XNK) / 2", "Thế số: (683,6 + 73,6) / (2) = 379 tỉ USD"], "ans": "379"}, {"q": "Năm 2020, Liên bang Nga có 146 triệu dân, dân tộc Nga chiếm 80,9%. Tính số dân tộc Nga (triệu người), làm tròn đến hàng đơn vị", "a": 118, "unit": "triệu người", "solution": ["Công thức: Giá trị thành phần = (Tổng giá trị × Tỉ lệ) / 100", "Thế số: (146 × 80,9) / (100) = 118 triệu người"], "ans": "118"}, {"q": "Năm 2022, Liên bang Nga xuất khẩu 591,5 tỉ USD, cán cân xuất nhập khẩu là 332 tỉ USD. Tính trị giá nhập khẩu (tỉ USD), làm tròn đến hàng đơn vị", "a": 260, "unit": "tỉ USD", "solution": ["Công thức: Giá trị nhập khẩu = Xuất khẩu − Cán cân", "Thế số: 591,5 − (332) = 260 tỉ USD"], "ans": "260"}, {"q": "Năm 2000, tổng vốn đầu tư nước ngoài đạt 1,4 tỉ USD, năm 2021 đạt 1,6 nghìn tỉ USD. Năm 2021 gấp bao nhiêu lần năm 2000 (làm tròn đến hàng đơn vị, lần)", "a": 1143.0, "unit": "lần", "solution": ["Đổi đơn vị: 1,6 nghìn tỉ USD = 1 600 tỉ USD.", "Công thức: Số lần = Giá trị năm 2021 / Giá trị năm 2000", "Thế số: 1 600 / 1,4 ≈ 1 143 lần"], "ans": "1 143"}, {"q": "Năm 2020, Mĩ La-tinh có 652,3 triệu người, trong đó 438,3 triệu người trong độ tuổi lao động. Tính tỉ lệ dân số trong độ tuổi lao động (làm tròn đến 1 chữ số thập phân của %)", "a": 67.2, "unit": "%", "solution": ["Công thức: Tỉ lệ trong độ tuổi lao động = (Dân số trong độ tuổi / Tổng dân số) × 100", "Thế số: (438,3) / (652,3) × 100 = 67,2 %"], "ans": "67,2"}, {"q": "Năm 2021, Ca-na-đa có GDP 1 990,8 tỉ USD, dân số 37 triệu người. Tính GDP bình quân đầu người (làm tròn đến hàng đơn vị của nghìn USD)", "a": 54.0, "unit": "nghìn USD/người", "solution": ["Công thức: GDP/người = GDP / Dân số", "Thế số: (1 990,8 × 10⁹) / (37 × 10⁶) = 53 805,41 USD/người", "Công thức: Đổi USD sang nghìn USD = Giá trị × 10⁻³", "Thế số: 53 805,41 × 10⁻³ = 54 nghìn USD/người"], "ans": "54"}, {"q": "Năm 2024, Việt Nam có tổng trị giá xuất nhập khẩu 786,3 tỉ USD, xuất siêu 24,8 tỉ USD. Tính trị giá xuất khẩu (làm tròn đến 1 chữ số thập phân, tỉ USD)", "a": 405.6, "unit": "tỉ USD", "solution": ["Công thức: Giá trị xuất khẩu = (Tổng XNK + Cán cân XNK) / 2", "Thế số: (786,3 + 24,8) / (2) = 405,6 tỉ USD"], "ans": "405,6"}, {"q": "Năm 2024, Bắc Trung Bộ và Duyên hải miền Trung có 5 642,4 nghìn ha rừng, trong đó rừng tự nhiên chiếm 3 935,8 nghìn ha. Tính tỉ trọng diện tích rừng còn lại (làm tròn đến 1 chữ số thập phân của %)", "a": 30.2, "unit": "%", "solution": ["Công thức: Diện tích rừng còn lại = Tổng rừng − Rừng tự nhiên", "Thế số: 5 642,4 − 3 935,8 = 1 706,6 nghìn ha", "Công thức: Tỉ trọng rừng còn lại = (Diện tích còn lại / Tổng) × 100", "Thế số: (1 706,6) / (5 642,4) × 100 = 30,2 %"], "ans": "30,2"}, {"q": "Năm 2024, Đồng bằng sông Cửu Long có diện tích 40 922 km², dân số 17 463,3 nghìn người. Tính mật độ dân số (làm tròn đến hàng đơn vị,người/km^2)", "a": 427, "unit": "người/km²", "solution": ["Công thức: Mật độ dân số = Số dân / Diện tích", "Thế số: (17 463,3 × 10³) / (40 922) = 427 người/km²"], "ans": "427"}, {"q": "Năm 2021, EU có GDP 17 088,6 tỉ USD, dân số 447,7 triệu người. Tính GDP bình quân đầu người (làm tròn đến hàng đơn vị của GDP/người)", "a": 38170, "unit": "USD/người", "solution": ["Công thức: Bình quân đầu người = GDP (hoặc GNI) / Dân số", "Thế số: (17 088,6) / (447,7) × 10³ = 38 170 USD/người"], "ans": "38 170"}, {"q": "Năm 2020, Hoa Kỳ có tổng trị giá xuất nhập khẩu 4 915,9 tỉ USD, cán cân xuất nhập khẩu -676,7 tỉ USD. Tính tỉ trọng xuất khẩu (làm tròn đến 1 chữ số thập phân, tỉ USD)", "a": 43.1, "unit": "%", "solution": ["Công thức: Xuất khẩu = (Tổng XNK + Cán cân XNK) / 2", "Thế số: (4 915,9 + (−676,7)) / (2) = 2 119,6 tỉ USD", "Công thức: Tỉ trọng XK = (XK / Tổng XNK) × 100", "Thế số: (2 119,6) / (4 915,9) × 100 = 43,1 %"], "ans": "43,1"}, {"q": "Năm 2000, Liên bang Nga có dân số 146,6 triệu người, năm 2020 là 145,9 triệu người. Tính tốc độ tăng trưởng dân số năm 2020 so với năm 2000 (lấy năm 2000 = 100%, làm tròn đến 1 chữ số thập phân của %)", "a": 99.5, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng = (Giá trị năm cần tính / Giá trị năm gốc) × 100", "Thế số: (145,9) / (146,6) × 100 = 99,5 %"], "ans": "99,5"}, {"q": "Năm 2022, Mĩ La-tinh có diện tích 20 111,5 nghìn km², dân số 659 300 nghìn người. Tính mật độ dân số (làm tròn đến 1 chữ số thập phân của người/km^2)", "a": 32.8, "unit": "người/km²", "solution": ["Công thức: Mật độ dân số = Số dân / Diện tích", "Thế số: (659 300 × 10³) / (20 111,50 × 10³) = 32,8 người/km²"], "ans": "32,8"}, {"q": "Năm 2020, Bra-xin có 213,2 triệu người, trong đó dân số thành thị là 185,7 triệu người. Tính tỉ lệ dân số nông thôn (làm tròn đến hàng đơn vị của %)", "a": 13, "unit": "%", "solution": ["Công thức: Dân số nông thôn = Tổng − Thành thị", "Thế số: 213,2 − 185,7 = 27,5 triệu người", "Công thức: Tỉ lệ nông thôn = (Dân nông thôn / Tổng) × 100", "Thế số: (27,5) / (213,2) × 100 = 13 %"], "ans": "13"}, {"q": "Năm 2020, Nhật Bản có tổng trị giá xuất nhập khẩu 1 564,0 tỉ USD, cán cân xuất nhập khẩu 11,4 tỉ USD. Tính trị giá nhập khẩu (làm tròn đến 1 chữ số thập phân tỉ USD)", "a": 776.3, "unit": "tỉ USD", "solution": ["Công thức: Nhập khẩu = (Tổng XNK − Cán cân XNK) / 2", "Thế số: (1 564 − 11,4) / 2 = 776,3 tỉ USD"], "ans": "776,3"}, {"q": "Năm 2020, Trung Quốc có dân số 1 439,3 triệu người, tổng thu nhập quốc gia 14 631,8 tỉ USD. Tính thu nhập quốc gia bình quân đầu người (làm tròn đến hàng đơn vị,GNI/người)", "a": 10166, "unit": "USD/người", "solution": ["Công thức: Bình quân đầu người = GDP (hoặc GNI) / Dân số", "Thế số: (14 631,80) / (1 439,30) × 10³ = 10 166 USD/người"], "ans": "10 166"}, {"q": "Năm 2024, Việt Nam sản xuất 43 triệu tấn lúa, trong đó Đồng bằng sông Cửu Long đạt 24 triệu tấn. Tính tỉ trọng sản lượng lúa của vùng (làm tròn đến 1 chữ số thập phân của %)", "a": 55.8, "unit": "%", "solution": ["Công thức: Tỉ trọng lúa vùng = (Sản lượng vùng / Tổng cả nước) × 100", "Thế số: (24) / (43) × 100 = 55,8 %"], "ans": "55,8"}, {"q": "Năm 2023, Hoa Kỳ có GDP 27 360 tỉ USD, dân số 334,9 triệu người. Tính GDP bình quân đầu người (làm tròn đến 2 chữ số thập phân của nghìn USD)", "a": 81.7, "unit": "nghìn USD/người", "solution": ["Công thức: GDP/người = GDP / Dân số", "Thế số: (27 360) / (334,9) = 81,70 nghìn USD/người"], "ans": "81,70"}, {"q": "Năm 2023, Việt Nam có dân số 100,3 triệu người, diện tích 331 212 km². Tính mật độ dân số (làm tròn đến hàng đơn vị của người/km^2)", "a": 303, "unit": "người/km²", "solution": ["Công thức: Mật độ dân số = Số dân / Diện tích", "Thế số: (100,30 × 10⁶) / (331 212) = 303 người/km²"], "ans": "303"}, {"q": "Năm 2023, Việt Nam có giá trị xuất khẩu 355,5 tỉ USD, nhập khẩu 327,5 tỉ USD. Tính cán cân xuất nhập khẩu (làm tròn đến 1 chữ số thập phân của tỉ USD)", "a": 28, "unit": "tỉ USD", "solution": ["Công thức: Cán cân XNK = Xuất khẩu − Nhập khẩu", "Thế số: 355,5 − 327,5 = 28,0 tỉ USD"], "ans": "28,0"}, {"q": "Năm 2015, Việt Nam sản xuất 45,1 triệu tấn lúa, năm 2023 đạt 43,5 triệu tấn. Tính tốc độ tăng trưởng năm 2023 so với năm 2015 (lấy năm 2015 = 100%).(làm tròn 1 chữ số thập phân của %)", "a": 96.5, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng = (Giá trị năm cần tính / Giá trị năm gốc) × 100", "Thế số: (43,5) / (45,1) × 100 = 96,5 %"], "ans": "96,5"}, {"q": "Năm 2023, một quốc gia có tổng thu nhập quốc gia 360 tỉ USD, dân số 90 triệu người. Tính thu nhập quốc gia bình quân đầu người (làm tròn đến hàng đơn vị GNI/người)", "a": 4000, "unit": "USD/người", "solution": ["Công thức: GNI/ người = GNI / Dân số", "Thế số: (360) / (90) × 10³ = 4 000 USD/người"], "ans": "4 000"}, {"q": "Năm 2024, Việt Nam có sản lượng thủy sản 9,6 triệu tấn, trong đó nuôi trồng đạt 5,7 triệu tấn. Tính tỉ trọng sản lượng khai thác (làm tròn đến 1 chữ số thập phân của %)", "a": 40.6, "unit": "%", "solution": ["Công thức: Khai thác = Tổng thủy sản − Nuôi trồng", "Thế số: 9,6 − 5,7 = 3,9 triệu tấn", "Công thức: Tỉ trọng = (Khai thác / Tổng) × 100", "Thế số: (3,9) / (9,6) × 100 = 40,6 %"], "ans": "40,6"}, {"q": "Năm 2021, GDP Nam Phi đạt 419,0 tỉ USD, trong đó nông, lâm, thủy sản chiếm 2,5%, công nghiệp và xây dựng chiếm 24,5%. Tính trị giá dịch vụ và thuế sản phẩm trừ trợ cấp sản phẩm (làm tròn đến hàng đơn vị ,tỉ USD)", "a": 306, "unit": "tỉ USD", "solution": ["Công thức: Tỉ lệ dịch vụ và thuế = 100 − Tổng các tỉ lệ khác", "Thế số: 100 − (2,50 + 24,50) = 73 %", "Công thức: Giá trị thành phần = (Tổng giá trị × Tỉ lệ) / 100", "Thế số: (419 × 73) / (100) = 306 tỉ USD"], "ans": "306"}, {"q": "Năm 2021, Nhật Bản có diện tích 377 975 km², mật độ dân số 332 người/km², dân thành thị chiếm 91,9%. Tính số dân nông thôn (làm tròn đến 2 chữ số thập phân của triệu người)", "a": 10.16, "unit": "triệu người", "solution": ["Công thức: Dân số = Diện tích × Mật độ", "Thế số: 377 975 × 332 = 125 487 700 người", "Công thức: Tỉ lệ nông thôn = 100 − Tỉ lệ thành thị", "Thế số: 100 − 91,90 = 8,10 %", "Công thức: Số dân nông thôn (triệu) = (Dân số × Tỉ lệ / 100) × 10⁻⁶", "Thế số: (125 487 700 × 8,10) / (100) × 10⁻⁶ = 10,16 triệu người"], "ans": "10,16"}, {"q": "Năm 2023, Trung Quốc có 1 410 triệu người, Nhật Bản có 124,5 triệu người. Dân số Trung Quốc gấp bao nhiêu lần Nhật Bản (làm tròn đến 1 chữ số thập phân)", "a": 11.3, "unit": "lần", "solution": ["Công thức: Số lần = Giá trị cần so sánh / Giá trị gốc", "Thế số: (1 410) / (124,50) = 11,3 lần"], "ans": "11,3"}, {"q": "Năm 2023, Indonesia có 278,7 triệu người, Malaysia có 34,3 triệu người. Dân số Indonesia nhiều hơn Malaysia bao nhiêu tỉ người (làm tròn đến hàng phần trăm)", "a": 0.24, "unit": "tỉ người", "solution": ["Công thức: Chênh lệch = Giá trị sau − Giá trị trước", "Thế số: 278,70 − 34,30 = 244,40 triệu người / 10³ = 0,24 tỉ người"], "ans": "0,24"}, {"q": "Năm 2015, một quốc gia sản xuất 32,5 triệu tấn lúa, năm 2023 đạt 45,5 triệu tấn. Sản lượng tăng thêm bao nhiêu lần so với năm 2015 (làm tròn đến hàng phần trăm)", "a": 0.4, "unit": "lần", "solution": ["Công thức: Số lần tăng thêm = (Sản lượng năm sau − Sản lượng năm gốc) / Sản lượng năm gốc", "Thế số: (45,5 − 32,5) / 32,5 = 0,40 lần"], "ans": "0,40"}, {"q": "Năm 2023, Việt Nam có GDP 429,7 tỉ USD, dân số 100,3 triệu người. Tính GDP bình quân đầu người (làm tròn đến hàng đơn vị GDP/người)", "a": 4284, "unit": "USD/người", "solution": ["Công thức: 3GDP/ người = GDP / Dân số", "Thế số: (429,7 × 10⁹) / (100,3 × 10⁶) = 4 284 USD/người"], "ans": "4 284"}, {"q": "Năm 2023, Việt Nam có tổng trị giá xuất nhập khẩu 681,1 tỉ USD, cán cân xuất nhập khẩu 28,3 tỉ USD. Tính trị giá xuất khẩu (làm tròn đến 1 chữ số thập phân, tỉ USD)", "a": 354.7, "unit": "tỉ USD", "solution": ["Công thức: Giá trị xuất khẩu = (Tổng XNK + Cán cân XNK) / 2", "Thế số: (681,10 + 28,30) / (2) = 354,7 tỉ USD"], "ans": "354,7"}, {"q": "Năm 2022, Việt Nam sản xuất 42,7 triệu tấn lúa, năm 2023 đạt 43,5 triệu tấn. Tính tốc độ tăng trưởng năm 2023 so với năm 2022 (lấy năm 2022 = 100%, làm tròn đến 1 chữ số thập phân của %)", "a": 101.9, "unit": "%", "solution": ["Công thức: Tốc độ tăng trưởng = (Giá trị năm cần tính / Giá trị năm gốc) × 100", "Thế số: (43,50) / (42,70) × 100 = 101,9 %"], "ans": "101,9"}];
+let activeCoin=null;
+let activeCoinQuestion=null;
+let coinQuestionUsed=[];
+
+function parseCoinAnswer(value){
+return Number(value.trim().replace(/\s/g,"").replace(/,/g,"."));
+}
+
+function openCoinQuestion(coin){
+if(activeCoin||gameOver||gameWon)return;
+activeCoin=coin;
+if(coinQuestionUsed.length===coinQuestions.length)coinQuestionUsed=[];
+const available=coinQuestions.map((q,i)=>i).filter(i=>!coinQuestionUsed.includes(i));
+const index=available[Math.floor(Math.random()*available.length)];
+coinQuestionUsed.push(index);
+activeCoinQuestion=coinQuestions[index];
+document.getElementById("coinTitle").textContent="🪙 THỬ THÁCH NHẬN XU";
+document.getElementById("coinQuestion").textContent=activeCoinQuestion.q;
+document.getElementById("coinAnswer").value="";
+document.getElementById("coinAnswer").disabled=false;
+document.getElementById("coinFeedback").className="coin-feedback";
+document.getElementById("coinFeedback").style.display="none";
+document.getElementById("coinSubmit").style.display="inline-block";
+document.getElementById("coinContinue").style.display="none";
+document.getElementById("coinFeedback").replaceChildren();
+document.getElementById("coinModal").classList.add("show");
+document.querySelector("#coinModal .coin-box").scrollTop=0;
+}
+
+function checkCoinAnswer(){
+ const input=el("coinAnswer"),q=activeCoinQuestion;
+ if(!activeCoin||!q||input.disabled||activeCoin.collected)return;
+ const answer=parseCoinAnswer(input.value.replace(/−/g,"-"));
+ if(!input.value.trim()||!Number.isFinite(answer)){
+  alert("Bạn hãy nhập đáp án bằng số nhé!");input.focus();return;
+ }
+ const decimals=String(q.a).split(".")[1]?.length||0;
+ const tolerance=decimals===0?0.01:(decimals===1?0.051:0.0051);
+ const correct=Math.abs(answer-q.a)<=tolerance;
+ input.disabled=true;
+ el("coinSubmit").style.display="none";
+ el("coinContinue").style.display="inline-block";
+ if(correct){
+  activeCoin.collected=true;
+  coinsCollected++;
+  if(coinsCollected>(profile?.bestCoins||0))queueEvent("coin",eventData("Nhận xu",currentMap,{coins:coinsCollected}));
+  el("coinCount").textContent=coinsCollected;
+ }
+ el("coinTitle").textContent=correct?"✅ CHÍNH XÁC!":"❌ CHƯA ĐÚNG";
+ el("gameMessage").textContent=correct?"Bạn đã nhận được 1 xu!":"Bạn có thể quay lại đồng xu để thử lại.";
+ const feedback=el("coinFeedback");
+ feedback.className="coin-feedback "+(correct?"good":"bad");
+ const result=correct?"Trả lời đúng · +1 xu":"Trả lời sai · Chưa nhận xu";
+ const steps=q.solution.map(line=>{
+  const parts=line.match(/^(Công thức|Thế số|Đổi đơn vị)\s*:\s*(.*)$/i);
+  return '<div class="step">'+(parts?'<span>'+escapeGeoQuestText(parts[1])+': </span>'+escapeGeoQuestText(parts[2]):escapeGeoQuestText(line))+'</div>';
+ }).join("");
+ feedback.innerHTML='<strong class="scoreline">'+result+'</strong><div>Đáp án đúng: <b>'+escapeGeoQuestText(q.ans+' '+q.unit)+'</b></div><div class="steps"><b>Cách giải</b>'+steps+'</div>';
+ feedback.style.display="block";
+ el("coinContinue").focus({preventScroll:true});
+ feedback.scrollIntoView({block:"nearest"});
+}
+el("coinAnswer").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.repeat){e.preventDefault();checkCoinAnswer();}
+});
+
+function closeCoinModal(){
+document.getElementById("coinModal").classList.remove("show");
+if(activeCoin&&!activeCoin.collected){
+activeCoin.questionAsked=false;
+activeCoin.retryBlocked=true;
+}
+activeCoin=null;
+activeCoinQuestion=null;
+}
+
+/* GREEN MEADOW - PIXEL ADVENTURE */
+const canvas=document.getElementById("gameCanvas");
+const ctx=canvas.getContext("2d");
+const WORLD_WIDTH=3200;
+const GROUND_Y=360;
+ctx.imageSmoothingEnabled=false;
+
+let cameraX=0;
+let coinsCollected=0;
+let lives=3;
+let gameWon=false;
+let gameOver=false;
+let invincibleTimer=0;
+let animationFrame=0;
+
+const player={
+x:60,y:316,width:32,height:44,
+vx:0,vy:0,speed:4,jumpPower:12,
+onGround:true,facing:1,state:"idle"
+};
+const keys={left:false,right:false,jump:false};
+
+const platforms=[
+{x:300,y:300,w:120,h:18},{x:520,y:260,w:130,h:18},
+{x:780,y:310,w:140,h:18},{x:1050,y:275,w:130,h:18},
+{x:1320,y:235,w:130,h:18},{x:1600,y:290,w:150,h:18},
+{x:1900,y:250,w:140,h:18},{x:2200,y:300,w:140,h:18},
+{x:2500,y:260,w:150,h:18},{x:2780,y:300,w:140,h:18}
+];
+
+const coinPositions=[
+{x:340,y:260},{x:390,y:260},{x:560,y:220},{x:610,y:220},
+{x:830,y:270},{x:1090,y:235},{x:1370,y:195},{x:1650,y:250},
+{x:1950,y:210},{x:2250,y:260},{x:2550,y:220},{x:2830,y:260}
+];
+let coins=[];
+
+const trees=[
+{x:180,y:360,size:1.1},{x:680,y:360,size:1.3},
+{x:950,y:360,size:0.9},{x:1230,y:360,size:1.2},
+{x:1500,y:360,size:1.1},{x:1810,y:360,size:1.4},
+{x:2110,y:360,size:1.0},{x:2430,y:360,size:1.3},
+{x:2700,y:360,size:1.1},{x:2950,y:360,size:1.4}
+];
+
+const obstacles=[
+{x:230,y:338,w:30,h:22,type:"rock"},{x:470,y:330,w:34,h:30,type:"stump"},
+{x:720,y:338,w:30,h:22,type:"rock"},{x:970,y:330,w:34,h:30,type:"stump"},
+{x:1200,y:338,w:30,h:22,type:"rock"},{x:1510,y:330,w:34,h:30,type:"stump"},
+{x:1800,y:338,w:30,h:22,type:"rock"},{x:2110,y:330,w:34,h:30,type:"stump"},
+{x:2420,y:338,w:30,h:22,type:"rock"},{x:2700,y:330,w:34,h:30,type:"stump"},
+{x:2940,y:338,w:30,h:22,type:"rock"}
+];
+
+
+function startMap2(){
+  if(!playerName){showScreen("login");return;}
+  if((profile?.unlockedMap||1)<2)return;
+  currentMap=2;
+  queueEvent("unlock",eventData("Mở / tiếp tục MAP 02 — ban đêm",2));
+  document.getElementById("mapLabel").textContent="🌙 MAP 02 — BAN ĐÊM";
+  document.getElementById("map2Button").style.display="none";
+  restartGame();
+  showScreen("game");
+}
+function applyMapTheme(){
+  document.getElementById("mapLabel").textContent=currentMap===2?"🌙 MAP 02 — BAN ĐÊM":"📍 MAP 01 — BAN NGÀY";
+}
+
+function restartGame(){
+player.x=60;player.y=GROUND_Y-player.height;
+player.vx=0;player.vy=0;player.onGround=true;
+player.facing=1;player.state="idle";
+cameraX=0;coinsCollected=0;lives=3;
+applyMapTheme();
+document.getElementById("map2Button").style.display="none";
+gameWon=false;gameOver=false;invincibleTimer=0;animationFrame=0;
+coins=coinPositions.map(c=>({x:c.x,y:c.y,collected:false,questionAsked:false,retryBlocked:false}));
+activeCoin=null;activeCoinQuestion=null;coinQuestionUsed=[];
+document.getElementById("coinModal").classList.remove("show");
+document.getElementById("coinCount").textContent="0";
+document.getElementById("lifeCount").textContent="3";
+document.getElementById("gameMessage").textContent="Hãy bắt đầu hành trình! Né chướng ngại vật và thu thập xu nhé!";
+keys.left=false;keys.right=false;keys.jump=false;
+}
+
+document.addEventListener("keydown",function(e){
+if(!document.getElementById("game").classList.contains("active")||/^(INPUT|TEXTAREA|BUTTON|SELECT)$/.test(e.target.tagName))return;
+if(e.code==="ArrowLeft"||e.code==="KeyA"){keys.left=true;e.preventDefault()}
+if(e.code==="ArrowRight"||e.code==="KeyD"){keys.right=true;e.preventDefault()}
+if(e.code==="Space"||e.code==="ArrowUp"||e.code==="KeyW"){keys.jump=true;e.preventDefault()}
+});
+document.addEventListener("keyup",function(e){
+if(e.code==="ArrowLeft"||e.code==="KeyA")keys.left=false;
+if(e.code==="ArrowRight"||e.code==="KeyD")keys.right=false;
+if(e.code==="Space"||e.code==="ArrowUp"||e.code==="KeyW")keys.jump=false;
+});
+
+function setupTouchButton(id,keyName){
+const button=document.getElementById(id);
+button.addEventListener("pointerdown",function(e){
+e.preventDefault();keys[keyName]=true;
+if(button.setPointerCapture)button.setPointerCapture(e.pointerId);
+});
+function release(){keys[keyName]=false}
+button.addEventListener("pointerup",release);
+button.addEventListener("pointercancel",release);
+button.addEventListener("lostpointercapture",release);
+button.addEventListener("contextmenu",e=>e.preventDefault());
+}
+setupTouchButton("leftBtn","left");
+setupTouchButton("rightBtn","right");
+setupTouchButton("jumpBtn","jump");
+
+function isColliding(a,b){
+return a.x<b.x+b.w&&a.x+a.width>b.x&&a.y<b.y+b.h&&a.y+a.height>b.y;
+}
+
+function loseLife(){
+if(invincibleTimer>0||gameOver||gameWon||activeCoin)return;
+lives--;
+document.getElementById("lifeCount").textContent=lives;
+if(lives<=0){
+gameOver=true;keys.left=false;keys.right=false;keys.jump=false;
+geoQuestRecordGame("Kết thúc MAP 0"+currentMap+" — hết mạng");
+
+document.getElementById("gameMessage").textContent="💔 Bạn đã hết mạng! Nhấn CHƠI LẠI để bắt đầu hành trình mới!";
+return;
+}
+player.x=Math.max(60,player.x-100);
+player.y=GROUND_Y-player.height;
+player.vx=0;player.vy=0;player.onGround=true;
+invincibleTimer=100;
+document.getElementById("gameMessage").textContent="⚡ Ôi! Bạn vừa va phải chướng ngại vật. Còn "+lives+" mạng. Cẩn thận hơn nhé!";
+}
+
+function updatePlayer(){
+if(gameWon||gameOver||activeCoin)return;
+if(invincibleTimer>0)invincibleTimer--;
+player.vx=0;
+if(keys.left){player.vx=-player.speed;player.facing=-1}
+if(keys.right){player.vx=player.speed;player.facing=1}
+player.x+=player.vx;
+if(player.x<0)player.x=0;
+if(player.x+player.width>WORLD_WIDTH)player.x=WORLD_WIDTH-player.width;
+if(keys.jump&&player.onGround){player.vy=-player.jumpPower;player.onGround=false}
+const previousBottom=player.y+player.height;
+player.vy+=0.55;
+if(player.vy>13)player.vy=13;
+player.y+=player.vy;
+player.onGround=false;
+if(player.y+player.height>=GROUND_Y){
+player.y=GROUND_Y-player.height;player.vy=0;player.onGround=true;
+}
+platforms.forEach(p=>{
+const overlap=player.x+player.width>p.x&&player.x<p.x+p.w;
+const landed=previousBottom<=p.y&&player.y+player.height>=p.y&&player.vy>=0;
+if(overlap&&landed){player.y=p.y-player.height;player.vy=0;player.onGround=true}
+});
+if(!player.onGround)player.state="jump";
+else if(Math.abs(player.vx)>0)player.state="run";
+else player.state="idle";
+if(Math.abs(player.vx)>0)animationFrame+=0.22;
+else animationFrame=0;
+const playerBox={x:player.x+5,y:player.y+5,width:player.width-10,height:player.height-7};
+for(const obstacle of obstacles){
+if(isColliding(playerBox,obstacle)){loseLife();break}
+}
+coins.forEach(coin=>{
+if(coin.collected||coin.questionAsked||coin.retryBlocked)return;
+const dx=player.x+player.width/2-coin.x;
+const dy=player.y+player.height/2-coin.y;
+if(Math.sqrt(dx*dx+dy*dy)<28){
+coin.questionAsked=true;keys.left=false;keys.right=false;keys.jump=false;
+openCoinQuestion(coin);
+}
+});
+coins.forEach(coin=>{
+if(!coin.collected&&coin.retryBlocked){
+const dx=player.x+player.width/2-coin.x;
+const dy=player.y+player.height/2-coin.y;
+if(Math.sqrt(dx*dx+dy*dy)>45)coin.retryBlocked=false;
+}
+});
+if(player.x>3040&&!activeCoin){
+gameWon=true;
+if(currentMap===1){
+geoQuestRecordGame("Hoàn thành MAP 01 — mở khóa MAP 02",true);
+document.getElementById("map2Button").style.display="inline-block";
+document.getElementById("gameMessage").textContent="🎉 Bạn đã hoàn thành MAP 01! MAP 02 — thế giới ban đêm đã được mở khóa.";
+}else{
+geoQuestRecordGame("Hoàn thành MAP 02 — ban đêm",true);
+document.getElementById("gameMessage").textContent="🌙🎉 CHÚC MỪNG! Bạn đã chinh phục MAP 02 ban đêm và thu thập "+coinsCollected+" xu!";
+}
+}
+cameraX=player.x-350;
+cameraX=Math.max(0,Math.min(cameraX,WORLD_WIDTH-canvas.width));
+}
+
+function drawSky(){
+const gradient=ctx.createLinearGradient(0,0,0,420);
+if(currentMap===2){
+gradient.addColorStop(0,"#07112f");gradient.addColorStop(1,"#253b72");
+}else{
+gradient.addColorStop(0,"#73caff");gradient.addColorStop(1,"#d9f4ff");
+}
+ctx.fillStyle=gradient;ctx.fillRect(0,0,960,420);
+if(currentMap===2){
+ctx.fillStyle="#fff7b0";
+ctx.beginPath();ctx.arc(790,75,28,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#253b72";ctx.beginPath();ctx.arc(802,65,25,0,Math.PI*2);ctx.fill();
+for(let i=0;i<42;i++){const sx=(i*137+43)%960, sy=(i*71+19)%210;ctx.fillStyle="#fff";ctx.fillRect(sx,sy,2,2);}
+}
+}
+function drawCloud(x,y,size){
+ctx.fillStyle="#fff";
+ctx.fillRect(x,y,55*size,20*size);
+ctx.fillRect(x+12*size,y-12*size,25*size,20*size);
+ctx.fillRect(x+32*size,y-7*size,25*size,15*size);
+}
+function drawHills(){
+ctx.fillStyle="#9bdc9a";
+for(let i=0;i<8;i++){
+const x=i*480-(cameraX*0.2%480);
+ctx.beginPath();ctx.ellipse(x,345,280,100,0,0,Math.PI*2);ctx.fill();
+}
+}
+function drawTree(x,y,size){
+ctx.save();ctx.translate(x,y);ctx.scale(size,size);
+ctx.fillStyle="#8a572c";ctx.fillRect(-8,-65,16,65);
+ctx.fillStyle="#1e8748";
+ctx.fillRect(-38,-105,76,45);ctx.fillRect(-25,-125,50,35);ctx.fillRect(-48,-88,96,25);
+ctx.fillStyle="#39a95b";
+ctx.fillRect(-24,-115,18,15);ctx.fillRect(10,-95,20,15);
+ctx.restore();
+}
+function drawGround(){
+ctx.fillStyle="#8b5a32";ctx.fillRect(0,GROUND_Y,WORLD_WIDTH,60);
+ctx.fillStyle="#45b94d";ctx.fillRect(0,GROUND_Y,WORLD_WIDTH,12);
+ctx.fillStyle="#6d4328";
+for(let x=0;x<WORLD_WIDTH;x+=70){
+ctx.fillRect(x,385,25,5);ctx.fillRect(x+35,405,18,5);
+}
+}
+function drawPlatforms(){
+platforms.forEach(p=>{
+ctx.fillStyle="#80512e";ctx.fillRect(p.x,p.y,p.w,p.h);
+ctx.fillStyle="#47b94e";ctx.fillRect(p.x,p.y,p.w,8);
+ctx.fillStyle="#b77b47";
+for(let x=p.x+12;x<p.x+p.w-8;x+=35)ctx.fillRect(x,p.y+11,12,4);
+});
+}
+function drawObstacles(){
+obstacles.forEach(o=>{
+if(o.type==="rock"){
+ctx.fillStyle="#647b8b";ctx.fillRect(o.x+5,o.y,20,8);ctx.fillRect(o.x,o.y+8,30,14);
+ctx.fillStyle="#9aafba";ctx.fillRect(o.x+6,o.y+5,7,5);ctx.fillRect(o.x+5,o.y+13,5,4);
+}else{
+ctx.fillStyle="#754323";ctx.fillRect(o.x+4,o.y+7,26,23);
+ctx.fillStyle="#a86a37";ctx.fillRect(o.x,o.y,34,12);
+ctx.fillStyle="#d49a59";ctx.fillRect(o.x+8,o.y+3,15,4);
+}
+});
+}
+function drawCoins(){
+coins.forEach(coin=>{
+if(coin.collected)return;
+ctx.fillStyle="#ffca28";ctx.fillRect(coin.x-7,coin.y-10,14,20);
+ctx.fillStyle="#e69b00";ctx.fillRect(coin.x-9,coin.y-7,3,14);ctx.fillRect(coin.x+6,coin.y-7,3,14);
+ctx.fillStyle="#fff2a6";ctx.fillRect(coin.x-2,coin.y-6,4,12);
+});
+}
+function drawFlag(){
+const flagX=3070;
+ctx.fillStyle="#704323";ctx.fillRect(flagX,220,9,140);
+ctx.fillStyle="#ffdf55";ctx.fillRect(flagX+9,225,75,42);
+ctx.fillStyle="#1769aa";ctx.font="bold 12px Arial";ctx.fillText("GEO",flagX+22,251);
+ctx.fillStyle="#fff";ctx.fillRect(flagX-8,355,42,5);
+}
+function drawPlayer(){
+if(invincibleTimer>0&&Math.floor(invincibleTimer/6)%2===0)return;
+ctx.save();
+const x=Math.round(player.x),y=Math.round(player.y);
+if(player.facing===-1){ctx.translate(x+player.width,0);ctx.scale(-1,1)}
+else ctx.translate(x,0);
+const moving=player.state==="run",jumping=player.state==="jump",step=Math.floor(animationFrame)%2;
+ctx.fillStyle="#47734b";ctx.fillRect(5,y+42,24,3);
+if(jumping){
+ctx.fillStyle="#244c78";ctx.fillRect(5,y+32,9,8);ctx.fillRect(20,y+30,9,8);
+ctx.fillStyle="#26384e";ctx.fillRect(2,y+38,12,5);ctx.fillRect(19,y+36,12,5);
+}else if(moving&&step===0){
+ctx.fillStyle="#244c78";ctx.fillRect(7,y+30,8,10);ctx.fillRect(19,y+33,8,7);
+ctx.fillStyle="#26384e";ctx.fillRect(4,y+38,12,5);ctx.fillRect(19,y+38,12,5);
+}else if(moving){
+ctx.fillStyle="#244c78";ctx.fillRect(7,y+33,8,7);ctx.fillRect(19,y+30,8,10);
+ctx.fillStyle="#26384e";ctx.fillRect(4,y+38,12,5);ctx.fillRect(19,y+38,12,5);
+}else{
+ctx.fillStyle="#244c78";ctx.fillRect(7,y+31,8,9);ctx.fillRect(19,y+31,8,9);
+ctx.fillStyle="#26384e";ctx.fillRect(4,y+38,12,5);ctx.fillRect(18,y+38,12,5);
+}
+ctx.fillStyle="#f0f5ff";ctx.fillRect(7,y+17,19,16);
+ctx.fillStyle="#287fc0";ctx.fillRect(7,y+18,19,9);ctx.fillRect(9,y+27,15,5);
+ctx.fillStyle="#f4c9a2";ctx.fillRect(13,y+14,8,5);
+ctx.fillStyle="#287fc0";
+if(moving&&step===0){ctx.fillRect(2,y+19,6,10);ctx.fillRect(25,y+22,6,9)}
+else if(moving){ctx.fillRect(2,y+22,6,9);ctx.fillRect(25,y+19,6,10)}
+else{ctx.fillRect(2,y+20,6,11);ctx.fillRect(25,y+20,6,11)}
+ctx.fillStyle="#f4c9a2";ctx.fillRect(2,y+29,6,5);ctx.fillRect(25,y+29,6,5);
+ctx.fillStyle="#e7a72f";ctx.fillRect(24,y+19,5,12);
+ctx.fillStyle="#ffcf55";ctx.fillRect(25,y+21,3,5);
+ctx.fillStyle="#56351f";ctx.fillRect(7,y+3,19,7);ctx.fillRect(5,y+7,5,10);
+ctx.fillRect(23,y+7,5,7);ctx.fillRect(9,y,14,5);
+ctx.fillStyle="#f4c9a2";ctx.fillRect(8,y+7,18,12);ctx.fillRect(11,y+17,12,2);
+ctx.fillStyle="#292929";ctx.fillRect(20,y+11,3,3);
+ctx.fillStyle="#e99d91";ctx.fillRect(10,y+14,3,2);
+ctx.fillStyle="#ffdf55";ctx.fillRect(15,y+21,5,5);
+ctx.restore();
+}
+function drawGame(){
+drawSky();
+if(currentMap===1){
+drawCloud(80-cameraX*0.15%1100,70,1);
+drawCloud(450-cameraX*0.15%1100,115,1.2);
+drawCloud(800-cameraX*0.15%1100,55,0.9);
+}
+drawHills();
+ctx.save();ctx.translate(-cameraX,0);
+trees.forEach(tree=>drawTree(tree.x,tree.y,tree.size));
+drawGround();drawPlatforms();drawObstacles();drawCoins();drawFlag();drawPlayer();
+ctx.restore();
+if(gameOver||gameWon){
+ctx.fillStyle="#173d5ccc";ctx.fillRect(250,135,460,125);
+ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 25px Arial";
+ctx.fillText(gameWon?(currentMap===2?"MAP 02 COMPLETED!":"MAP 01 COMPLETED!"):"GAME OVER!",480,185);
+ctx.font="16px Arial";
+ctx.fillText(gameWon?(currentMap===2?"Bạn đã chinh phục thế giới ban đêm!":"Bạn đã chinh phục đồng cỏ xanh!"):"Hãy thử lại hành trình nhé!",480,220);
+ctx.textAlign="left";
+}
+}
+function gameLoop(){
+const gameScreen=document.getElementById("game");
+if(gameScreen&&gameScreen.classList.contains("active")){
+if(!gameWon&&!gameOver&&!activeCoin)updatePlayer();
+drawGame();
+}
+requestAnimationFrame(gameLoop);
+}
+restartGame();
+setAuthMode(false);
+initializeOnline();
+gameLoop();
+</script>
+</body>
+</html>
